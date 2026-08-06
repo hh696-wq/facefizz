@@ -3,8 +3,8 @@
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { FilesetResolver, ImageSegmenter } from "@mediapipe/tasks-vision";
 
-type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color" | "festival" | "background";
-type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura";
+type CategoryId = "featured" | "warp" | "mirror" | "stickers" | "frames" | "art" | "retro" | "color" | "festival" | "background";
+type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "tallhead" | "tinyhead" | "mirror" | "quad" | "kaleido" | "flip" | "triptych" | "pixel" | "vhs" | "sepia" | "thermal" | "gameboy" | "crt" | "noir" | "comic" | "poster" | "sketch" | "duotone" | "glitch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "mint" | "fire" | "cat" | "bunny" | "crown" | "glasses" | "mustache" | "angel" | "devil" | "magazine" | "wanted" | "filmstrip" | "heartframe" | "starframe" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "midautumn" | "songkran" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura" | "bg-forest" | "bg-cafe" | "bg-snow";
 type Locale = "zh" | "zh-Hant" | "en" | "ja" | "ko" | "th" | "ms";
 
 type Effect = {
@@ -20,6 +20,8 @@ const categories: { id: CategoryId; name: string; icon: string }[] = [
   { id: "featured", name: "推荐", icon: "✦" },
   { id: "warp", name: "鬼脸变形", icon: "◉" },
   { id: "mirror", name: "镜像分身", icon: "◫" },
+  { id: "stickers", name: "贴纸装扮", icon: "◇" },
+  { id: "frames", name: "趣味相框", icon: "▱" },
   { id: "art", name: "艺术滤镜", icon: "✎" },
   { id: "retro", name: "复古像素", icon: "▦" },
   { id: "color", name: "色彩氛围", icon: "◒" },
@@ -28,31 +30,33 @@ const categories: { id: CategoryId; name: string; icon: string }[] = [
 ];
 
 const categoryEnglish: Record<CategoryId, string> = {
-  featured: "Featured", warp: "Face Warp", mirror: "Mirror & Clone", art: "Art Filters", retro: "Retro & Pixel", color: "Color Moods",
+  featured: "Featured", warp: "Face Warp", mirror: "Mirror & Clone", stickers: "Stickers", frames: "Fun Frames", art: "Art Filters", retro: "Retro & Pixel", color: "Color Moods",
   festival: "Festivals", background: "Backgrounds",
 };
 
 const categoryLocalized: Record<Exclude<Locale, "zh" | "en">, Record<CategoryId, string>> = {
-  "zh-Hant": { featured: "推薦", warp: "鬼臉變形", mirror: "鏡像分身", art: "藝術濾鏡", retro: "復古像素", color: "色彩氛圍", festival: "節日裝扮", background: "背景場景" },
-  ja: { featured: "おすすめ", warp: "顔変形", mirror: "ミラー", art: "アート", retro: "レトロ", color: "カラームード", festival: "季節イベント", background: "背景" },
-  ko: { featured: "추천", warp: "얼굴 변형", mirror: "미러 분신", art: "아트 필터", retro: "레트로 픽셀", color: "컬러 무드", festival: "시즌 테마", background: "배경" },
-  th: { featured: "แนะนำ", warp: "บิดใบหน้า", mirror: "กระจกและโคลน", art: "ฟิลเตอร์ศิลป์", retro: "เรโทรพิกเซล", color: "โทนสี", festival: "เทศกาล", background: "พื้นหลัง" },
-  ms: { featured: "Pilihan", warp: "Ubah Wajah", mirror: "Cermin & Klon", art: "Penapis Seni", retro: "Retro & Piksel", color: "Suasana Warna", festival: "Perayaan", background: "Latar Belakang" },
+  "zh-Hant": { featured: "推薦", warp: "鬼臉變形", mirror: "鏡像分身", stickers: "貼紙裝扮", frames: "趣味相框", art: "藝術濾鏡", retro: "復古像素", color: "色彩氛圍", festival: "節日裝扮", background: "背景場景" },
+  ja: { featured: "おすすめ", warp: "顔変形", mirror: "ミラー", stickers: "ステッカー", frames: "フレーム", art: "アート", retro: "レトロ", color: "カラームード", festival: "季節イベント", background: "背景" },
+  ko: { featured: "추천", warp: "얼굴 변형", mirror: "미러 분신", stickers: "스티커", frames: "재미있는 프레임", art: "아트 필터", retro: "레트로 픽셀", color: "컬러 무드", festival: "시즌 테마", background: "배경" },
+  th: { featured: "แนะนำ", warp: "บิดใบหน้า", mirror: "กระจกและโคลน", stickers: "สติกเกอร์", frames: "กรอบสนุก", art: "ฟิลเตอร์ศิลป์", retro: "เรโทรพิกเซล", color: "โทนสี", festival: "เทศกาล", background: "พื้นหลัง" },
+  ms: { featured: "Pilihan", warp: "Ubah Wajah", mirror: "Cermin & Klon", stickers: "Pelekat", frames: "Bingkai", art: "Penapis Seni", retro: "Retro & Piksel", color: "Suasana Warna", festival: "Perayaan", background: "Latar Belakang" },
 };
 
 const effectEnglish: Record<EffectId, { name: string; label: string }> = {
   clean: { name: "Original", label: "Natural" }, bighead: { name: "Cosmic Big Head", label: "Popular" }, squish: { name: "Tiny Face", label: "Squeeze" },
-  wave: { name: "Jelly Face", label: "Motion" }, stretch: { name: "Wide Stretch", label: "Stretch" }, fisheye: { name: "Fisheye Bubble", label: "Bulge" },
+  wave: { name: "Jelly Face", label: "Motion" }, stretch: { name: "Wide Stretch", label: "Stretch" }, fisheye: { name: "Fisheye Bubble", label: "Bulge" }, tallhead: { name: "Tall Head", label: "Stretch" }, tinyhead: { name: "Tiny Head", label: "Funny" },
   mirror: { name: "Symmetry Alien", label: "Mirror" }, quad: { name: "Four Clones", label: "4-up" }, kaleido: { name: "Kaleidoscope", label: "Classic" },
-  flip: { name: "Upside Down", label: "Flip" }, xray: { name: "X-Ray", label: "Invert" }, noir: { name: "Film Noir", label: "Contrast" },
+  flip: { name: "Upside Down", label: "Flip" }, triptych: { name: "Triple Clone", label: "3-up" }, xray: { name: "X-Ray", label: "Invert" }, noir: { name: "Film Noir", label: "Contrast" },
   comic: { name: "Pop Comic", label: "Popular" }, poster: { name: "Poster Blocks", label: "Bold Color" }, sketch: { name: "Pencil Sketch", label: "Drawing" },
-  dream: { name: "Soft Dream", label: "Glow" }, pixel: { name: "Pixel Player", label: "8-bit" }, vhs: { name: "Video Tape", label: "VHS" },
-  sepia: { name: "Old Photo", label: "Sepia" }, thermal: { name: "Thermal View", label: "Experimental" }, neon: { name: "Neon Night", label: "Saturated" },
-  ice: { name: "Glacier Blue", label: "Cool" }, sunset: { name: "Sunset Orange", label: "Warm" }, candy: { name: "Candy Space", label: "Sweet" },
+  dream: { name: "Soft Dream", label: "Glow" }, duotone: { name: "Duotone Pop", label: "Graphic" }, glitch: { name: "Digital Glitch", label: "Motion" }, pixel: { name: "Pixel Player", label: "8-bit" }, vhs: { name: "Video Tape", label: "VHS" },
+  sepia: { name: "Old Photo", label: "Sepia" }, thermal: { name: "Thermal View", label: "Experimental" }, gameboy: { name: "Pocket Console", label: "4-color" }, crt: { name: "CRT Screen", label: "Scanlines" }, neon: { name: "Neon Night", label: "Saturated" },
+  ice: { name: "Glacier Blue", label: "Cool" }, sunset: { name: "Sunset Orange", label: "Warm" }, candy: { name: "Candy Space", label: "Sweet" }, mint: { name: "Mint Soda", label: "Fresh" }, fire: { name: "Fire Glow", label: "Hot" },
+  cat: { name: "Cat Ears", label: "Cute" }, bunny: { name: "Bunny Ears", label: "Cute" }, crown: { name: "Royal Crown", label: "Royal" }, glasses: { name: "Cool Shades", label: "Cool" }, mustache: { name: "Big Mustache", label: "Classic" }, angel: { name: "Little Angel", label: "Halo" }, devil: { name: "Little Devil", label: "Mischief" },
+  magazine: { name: "Cover Star", label: "Editorial" }, wanted: { name: "Wanted Poster", label: "Western" }, filmstrip: { name: "Film Strip", label: "Cinema" }, heartframe: { name: "Heart Frame", label: "Love" }, starframe: { name: "Star Frame", label: "Sparkle" },
   newyear: { name: "Lunar New Year", label: "Good Fortune" }, valentine: { name: "Valentine Hearts", label: "Love" }, christmas: { name: "Merry Christmas", label: "Snow" },
-  halloween: { name: "Halloween Night", label: "Spooky" }, birthday: { name: "Birthday Party", label: "Celebrate" },
+  halloween: { name: "Halloween Night", label: "Spooky" }, birthday: { name: "Birthday Party", label: "Celebrate" }, midautumn: { name: "Moon Festival", label: "Moonlight" }, songkran: { name: "Songkran Splash", label: "Water" },
   "bg-custom": { name: "My Background", label: "Choose Photo" }, "bg-beach": { name: "Summer Beach", label: "Vacation" }, "bg-space": { name: "Deep Space", label: "Cosmic" },
-  "bg-city": { name: "Neon City", label: "Night" }, "bg-sakura": { name: "Sakura Garden", label: "Spring" },
+  "bg-city": { name: "Neon City", label: "Night" }, "bg-sakura": { name: "Sakura Garden", label: "Spring" }, "bg-forest": { name: "Magic Forest", label: "Nature" }, "bg-cafe": { name: "Cozy Café", label: "Lifestyle" }, "bg-snow": { name: "Snow World", label: "Winter" },
 };
 
 const localizedEffectNames: Record<Exclude<Locale, "zh" | "en">, Partial<Record<EffectId, string>>> = {
@@ -114,41 +118,69 @@ const effects: Effect[] = [
   { id: "wave", name: "果冻脸", emoji: "〰", label: "动态", color: "#65e6ff", category: "warp" },
   { id: "stretch", name: "横向拉伸", emoji: "↔", label: "拉伸", color: "#ffbf5e", category: "warp" },
   { id: "fisheye", name: "鱼眼泡泡", emoji: "◉", label: "膨胀", color: "#ff8fb3", category: "warp" },
+  { id: "tallhead", name: "长脑袋", emoji: "↥", label: "纵向拉伸", color: "#6ee7c7", category: "warp" },
+  { id: "tinyhead", name: "迷你脑袋", emoji: "·", label: "反差萌", color: "#ffc66d", category: "warp" },
 
   { id: "mirror", name: "对称星人", emoji: "◐", label: "左右镜像", color: "#ffbf5e", category: "mirror" },
   { id: "quad", name: "四格分身", emoji: "▦", label: "四画面", color: "#69f0ae", category: "mirror" },
   { id: "flip", name: "上下颠倒", emoji: "↕", label: "翻转", color: "#65e6ff", category: "mirror" },
   { id: "xray", name: "X 光片", emoji: "🩻", label: "反相", color: "#b7fff1", category: "mirror" },
+  { id: "triptych", name: "三连分身", emoji: "▥", label: "三画面", color: "#b8a3ff", category: "mirror" },
+
+  { id: "cat", name: "猫耳朵", emoji: "🐱", label: "可爱", color: "#ff9fbd", category: "stickers" },
+  { id: "bunny", name: "兔耳朵", emoji: "🐰", label: "软萌", color: "#f1b9ff", category: "stickers" },
+  { id: "crown", name: "今日王冠", emoji: "👑", label: "尊贵", color: "#ffd35e", category: "stickers" },
+  { id: "glasses", name: "酷酷墨镜", emoji: "🕶️", label: "耍酷", color: "#65e6ff", category: "stickers" },
+  { id: "mustache", name: "夸张胡子", emoji: "🥸", label: "经典", color: "#d6aa7d", category: "stickers" },
+  { id: "angel", name: "小天使", emoji: "😇", label: "光环", color: "#c9eeff", category: "stickers" },
+  { id: "devil", name: "小恶魔", emoji: "😈", label: "调皮", color: "#ff657c", category: "stickers" },
+
+  { id: "magazine", name: "封面人物", emoji: "M", label: "杂志", color: "#ff6c85", category: "frames" },
+  { id: "wanted", name: "西部通缉令", emoji: "★", label: "复古", color: "#d5a766", category: "frames" },
+  { id: "filmstrip", name: "电影胶片", emoji: "▥", label: "电影感", color: "#ece7dd", category: "frames" },
+  { id: "heartframe", name: "怦然心框", emoji: "♡", label: "浪漫", color: "#ff8fb3", category: "frames" },
+  { id: "starframe", name: "星光边框", emoji: "✦", label: "闪耀", color: "#ffe16b", category: "frames" },
 
   { id: "noir", name: "黑白电影", emoji: "◑", label: "高反差", color: "#e8e8ec", category: "art" },
   { id: "poster", name: "海报色块", emoji: "▰", label: "强色彩", color: "#ff7f71", category: "art" },
   { id: "sketch", name: "铅笔速写", emoji: "✎", label: "素描", color: "#ddd6cc", category: "art" },
   { id: "dream", name: "柔焦梦境", emoji: "☁", label: "柔光", color: "#c6b9ff", category: "art" },
+  { id: "duotone", name: "双色波普", emoji: "◒", label: "平面设计", color: "#63f0d2", category: "art" },
+  { id: "glitch", name: "数码故障", emoji: "⌁", label: "动态", color: "#ff5db1", category: "art" },
 
   { id: "pixel", name: "像素玩家", emoji: "▦", label: "8-bit", color: "#69f0ae", category: "retro" },
   { id: "vhs", name: "录像带", emoji: "▤", label: "VHS", color: "#ff75ed", category: "retro" },
   { id: "sepia", name: "旧日相纸", emoji: "◌", label: "棕褐", color: "#d4a56f", category: "retro" },
   { id: "thermal", name: "热成像", emoji: "♨", label: "实验", color: "#ff705d", category: "retro" },
+  { id: "gameboy", name: "掌机绿屏", emoji: "▣", label: "四色", color: "#a8c65a", category: "retro" },
+  { id: "crt", name: "显像管电视", emoji: "▤", label: "扫描线", color: "#76e1d4", category: "retro" },
 
   { id: "neon", name: "霓虹夜游", emoji: "⚡", label: "高饱和", color: "#ff75ed", category: "color" },
   { id: "ice", name: "冰川蓝调", emoji: "❄", label: "冷色", color: "#72dcff", category: "color" },
   { id: "sunset", name: "落日橘光", emoji: "☀", label: "暖色", color: "#ff9c61", category: "color" },
   { id: "candy", name: "糖果宇宙", emoji: "✺", label: "甜酷", color: "#ff91d7", category: "color" },
+  { id: "mint", name: "薄荷汽水", emoji: "◌", label: "清新", color: "#77efc5", category: "color" },
+  { id: "fire", name: "烈焰光晕", emoji: "△", label: "炽热", color: "#ff653f", category: "color" },
 
   { id: "newyear", name: "新年纳福", emoji: "🧧", label: "好运", color: "#ff5349", category: "festival" },
   { id: "valentine", name: "情人节心动", emoji: "💘", label: "浪漫", color: "#ff7fab", category: "festival" },
   { id: "christmas", name: "圣诞快乐", emoji: "🎄", label: "飘雪", color: "#63d39a", category: "festival" },
   { id: "halloween", name: "万圣夜", emoji: "🎃", label: "搞怪", color: "#ff9b42", category: "festival" },
   { id: "birthday", name: "生日派对", emoji: "🎂", label: "庆祝", color: "#a98cff", category: "festival" },
+  { id: "midautumn", name: "中秋月夜", emoji: "🥮", label: "月光", color: "#ffd578", category: "festival" },
+  { id: "songkran", name: "宋干泼水节", emoji: "💦", label: "清凉", color: "#62dfff", category: "festival" },
 
   { id: "bg-custom", name: "我的背景", emoji: "＋", label: "选择图片", color: "#d8ff66", category: "background" },
   { id: "bg-beach", name: "夏日海滩", emoji: "🏖️", label: "度假", color: "#65dfff", category: "background" },
   { id: "bg-space", name: "深空漫游", emoji: "🪐", label: "宇宙", color: "#9c87ff", category: "background" },
   { id: "bg-city", name: "霓虹都市", emoji: "🌃", label: "夜景", color: "#ff75ed", category: "background" },
   { id: "bg-sakura", name: "樱花庭院", emoji: "🌸", label: "春日", color: "#ff9fc4", category: "background" },
+  { id: "bg-forest", name: "魔法森林", emoji: "🌲", label: "自然", color: "#66d28f", category: "background" },
+  { id: "bg-cafe", name: "温暖咖啡馆", emoji: "☕", label: "生活", color: "#d99a67", category: "background" },
+  { id: "bg-snow", name: "冰雪世界", emoji: "❄", label: "冬日", color: "#b8e8ff", category: "background" },
 ];
 
-const featuredEffectIds: EffectId[] = ["clean", "bighead", "kaleido", "comic"];
+const featuredEffectIds: EffectId[] = ["clean", "bighead", "cat", "magazine", "kaleido", "comic", "newyear", "bg-beach"];
 
 function effectsForCategory(category: CategoryId) {
   return category === "featured"
@@ -170,6 +202,12 @@ const effectFilters: Partial<Record<EffectId, string>> = {
   candy: "saturate(2.3) hue-rotate(292deg) contrast(1.08)",
   xray: "grayscale(1) invert(1) contrast(1.7) brightness(1.12)",
   vhs: "saturate(1.45) contrast(1.18) hue-rotate(350deg)",
+  duotone: "grayscale(1) sepia(1) saturate(5) hue-rotate(115deg) contrast(1.35)",
+  glitch: "saturate(2) contrast(1.35) hue-rotate(12deg)",
+  gameboy: "grayscale(1) sepia(1) saturate(3) hue-rotate(42deg) contrast(1.7)",
+  crt: "contrast(1.3) saturate(.75) brightness(.9)",
+  mint: "saturate(.9) sepia(.16) hue-rotate(92deg) brightness(1.08)",
+  fire: "sepia(.5) saturate(2.3) hue-rotate(330deg) contrast(1.16)",
 };
 
 function drawCover(
@@ -221,14 +259,15 @@ function renderEffect(
     } else {
       const palettes: Record<string, [string, string]> = {
         "bg-custom": ["#6651a8", "#191522"], "bg-beach": ["#66d9f2", "#ffd889"], "bg-space": ["#09051f", "#6843aa"],
-        "bg-city": ["#071225", "#e044b2"], "bg-sakura": ["#ffd7e6", "#91d6cb"],
+        "bg-city": ["#071225", "#e044b2"], "bg-sakura": ["#ffd7e6", "#91d6cb"], "bg-forest": ["#163f35", "#9bd36a"],
+        "bg-cafe": ["#8c563d", "#f2c990"], "bg-snow": ["#b8e8ff", "#f7fbff"],
       };
       const [top, bottom] = palettes[effect] ?? palettes["bg-custom"];
       const gradient = ctx.createLinearGradient(0, 0, 0, height);
       gradient.addColorStop(0, top); gradient.addColorStop(1, bottom);
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
       ctx.textAlign = "center"; ctx.font = `${Math.round(width * .17)}px sans-serif`;
-      const icons: Record<string, string> = { "bg-custom": "＋", "bg-beach": "☀️  〰️", "bg-space": "✦  🪐  ·", "bg-city": "▥  ▦  ▥", "bg-sakura": "🌸  〰  🌸" };
+      const icons: Record<string, string> = { "bg-custom": "＋", "bg-beach": "☀️  〰️", "bg-space": "✦  🪐  ·", "bg-city": "▥  ▦  ▥", "bg-sakura": "🌸  〰  🌸", "bg-forest": "🌲  ✦  🌲", "bg-cafe": "☕  ♨  ♫", "bg-snow": "❄  ☃  ❄" };
       ctx.fillText(icons[effect], width / 2, height * .25);
     }
     const person = document.createElement("canvas");
@@ -294,6 +333,13 @@ function renderEffect(
       drawCover(bufferContext, source, sourceWidth, sourceHeight, width, height);
       for (let row = 0; row < 2; row += 1) for (let col = 0; col < 2; col += 1) ctx.drawImage(buffer, 0, 0, width, height, col * width / 2, row * height / 2, width / 2, height / 2);
     }
+  } else if (effect === "triptych") {
+    const buffer = document.createElement("canvas"); buffer.width = width; buffer.height = height;
+    const bufferContext = buffer.getContext("2d");
+    if (bufferContext) {
+      drawCover(bufferContext, source, sourceWidth, sourceHeight, width, height);
+      for (let col = 0; col < 3; col += 1) ctx.drawImage(buffer, width * .22, 0, width * .56, height, col * width / 3, 0, width / 3, height);
+    }
   } else if (effect === "flip") {
     ctx.translate(0, height);
     ctx.scale(1, -1);
@@ -347,6 +393,12 @@ function renderEffect(
       ctx.clip();
       ctx.drawImage(snapshot, width * .2, height * .2, width * .6, height * .6, width * .04, height * .04, width * .92, height * .92);
       ctx.restore();
+    } else if (effect === "tallhead") {
+      const snapshot = document.createElement("canvas"); snapshot.width = width; snapshot.height = height; snapshot.getContext("2d")?.drawImage(ctx.canvas, 0, 0);
+      ctx.drawImage(snapshot, width * .18, height * .08, width * .64, height * .72, width * .18, -height * .08, width * .64, height * .9);
+    } else if (effect === "tinyhead") {
+      const snapshot = document.createElement("canvas"); snapshot.width = width; snapshot.height = height; snapshot.getContext("2d")?.drawImage(ctx.canvas, 0, 0);
+      ctx.drawImage(snapshot, width * .2, height * .02, width * .6, height * .55, width * .34, height * .18, width * .32, height * .34);
     }
   }
 
@@ -358,7 +410,7 @@ function renderEffect(
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
   }
-  if (effect === "vhs") {
+  if (effect === "vhs" || effect === "crt") {
     ctx.globalAlpha = .12;
     ctx.fillStyle = "#fff";
     for (let y = 0; y < height; y += 7) ctx.fillRect(0, y, width, 1);
@@ -373,7 +425,7 @@ function renderEffect(
   }
   const festivalIcons: Partial<Record<EffectId, string[]>> = {
     newyear: ["🧧", "✨", "福", "🏮"], valentine: ["💗", "💘", "♡", "✨"], christmas: ["❄️", "🎄", "❄️", "🎁"],
-    halloween: ["🎃", "🦇", "👻", "🌙"], birthday: ["🎈", "🎉", "🎂", "✨"],
+    halloween: ["🎃", "🦇", "👻", "🌙"], birthday: ["🎈", "🎉", "🎂", "✨"], midautumn: ["🥮", "🌕", "🐇", "✨"], songkran: ["💦", "🌼", "🔫", "💧"],
   };
   const decorations = festivalIcons[effect];
   if (decorations) {
@@ -384,8 +436,29 @@ function renderEffect(
       ctx.save(); ctx.translate(width * x, height * y + Math.sin(tick / 350 + index) * 8); ctx.rotate(index % 2 ? .12 : -.12); ctx.fillText(icon, 0, 0); ctx.restore();
     });
     ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `700 ${Math.round(width * .045)}px sans-serif`;
-    const titles: Partial<Record<EffectId, string>> = { newyear: "HAPPY NEW YEAR", valentine: "LOVE IS IN THE AIR", christmas: "MERRY CHRISTMAS", halloween: "TRICK OR TREAT", birthday: "HAPPY BIRTHDAY" };
+    const titles: Partial<Record<EffectId, string>> = { newyear: "HAPPY NEW YEAR", valentine: "LOVE IS IN THE AIR", christmas: "MERRY CHRISTMAS", halloween: "TRICK OR TREAT", birthday: "HAPPY BIRTHDAY", midautumn: "MOON FESTIVAL", songkran: "HAPPY SONGKRAN" };
     ctx.fillText(titles[effect] ?? "", width / 2, height * .94);
+  }
+  const stickerMap: Partial<Record<EffectId, { top: string; middle?: string }>> = {
+    cat: { top: "🐱" }, bunny: { top: "🐰" }, crown: { top: "👑" }, glasses: { top: "", middle: "🕶️" }, mustache: { top: "", middle: "👨🏻" }, angel: { top: "😇" }, devil: { top: "😈" },
+  };
+  const sticker = stickerMap[effect];
+  if (sticker) {
+    ctx.filter = "none"; ctx.textAlign = "center";
+    if (sticker.top) { ctx.font = `${Math.round(width * .22)}px sans-serif`; ctx.fillText(sticker.top, width / 2, height * .25 + Math.sin(tick / 300) * 5); }
+    if (sticker.middle) { ctx.font = `${Math.round(width * .21)}px sans-serif`; ctx.fillText(sticker.middle, width / 2, effect === "mustache" ? height * .59 : height * .47); }
+  }
+  if (["magazine", "wanted", "filmstrip", "heartframe", "starframe"].includes(effect)) {
+    ctx.filter = "none"; ctx.textAlign = "center"; ctx.lineWidth = effect === "filmstrip" ? 28 : 12;
+    ctx.strokeStyle = effect === "wanted" ? "#8f602d" : effect === "heartframe" ? "#ff8fb3" : effect === "starframe" ? "#ffe16b" : "rgba(255,255,255,.9)";
+    ctx.strokeRect(18, 18, width - 36, height - 36);
+    ctx.fillStyle = ctx.strokeStyle; ctx.font = `700 ${Math.round(width * .055)}px sans-serif`;
+    const frameTitle: Partial<Record<EffectId, string>> = { magazine: "FUN / COVER", wanted: "WANTED", filmstrip: "●  01  /  CAMERA FILM", heartframe: "♡  LOVE THIS MOMENT  ♡", starframe: "✦  YOU ARE THE STAR  ✦" };
+    ctx.fillText(frameTitle[effect] ?? "", width / 2, effect === "wanted" ? height * .12 : height * .94);
+    if (effect === "heartframe" || effect === "starframe") {
+      ctx.font = `${Math.round(width * .09)}px sans-serif`; const mark = effect === "heartframe" ? "♡" : "✦";
+      ctx.fillText(mark, width * .1, height * .14); ctx.fillText(mark, width * .9, height * .18); ctx.fillText(mark, width * .12, height * .82); ctx.fillText(mark, width * .88, height * .78);
+    }
   }
   ctx.restore();
 }
