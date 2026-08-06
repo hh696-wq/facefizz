@@ -5,7 +5,7 @@ import { FilesetResolver, ImageSegmenter } from "@mediapipe/tasks-vision";
 
 type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color" | "festival" | "background";
 type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura";
-type Locale = "zh" | "en";
+type Locale = "zh" | "zh-Hant" | "en" | "ja" | "ko" | "th" | "ms";
 
 type Effect = {
   id: EffectId;
@@ -32,6 +32,14 @@ const categoryEnglish: Record<CategoryId, string> = {
   festival: "Festivals", background: "Backgrounds",
 };
 
+const categoryLocalized: Record<Exclude<Locale, "zh" | "en">, Record<CategoryId, string>> = {
+  "zh-Hant": { featured: "推薦", warp: "鬼臉變形", mirror: "鏡像分身", art: "藝術濾鏡", retro: "復古像素", color: "色彩氛圍", festival: "節日裝扮", background: "背景場景" },
+  ja: { featured: "おすすめ", warp: "顔変形", mirror: "ミラー", art: "アート", retro: "レトロ", color: "カラームード", festival: "季節イベント", background: "背景" },
+  ko: { featured: "추천", warp: "얼굴 변형", mirror: "미러 분신", art: "아트 필터", retro: "레트로 픽셀", color: "컬러 무드", festival: "시즌 테마", background: "배경" },
+  th: { featured: "แนะนำ", warp: "บิดใบหน้า", mirror: "กระจกและโคลน", art: "ฟิลเตอร์ศิลป์", retro: "เรโทรพิกเซล", color: "โทนสี", festival: "เทศกาล", background: "พื้นหลัง" },
+  ms: { featured: "Pilihan", warp: "Ubah Wajah", mirror: "Cermin & Klon", art: "Penapis Seni", retro: "Retro & Piksel", color: "Suasana Warna", festival: "Perayaan", background: "Latar Belakang" },
+};
+
 const effectEnglish: Record<EffectId, { name: string; label: string }> = {
   clean: { name: "Original", label: "Natural" }, bighead: { name: "Cosmic Big Head", label: "Popular" }, squish: { name: "Tiny Face", label: "Squeeze" },
   wave: { name: "Jelly Face", label: "Motion" }, stretch: { name: "Wide Stretch", label: "Stretch" }, fisheye: { name: "Fisheye Bubble", label: "Bulge" },
@@ -47,7 +55,20 @@ const effectEnglish: Record<EffectId, { name: string; label: string }> = {
   "bg-city": { name: "Neon City", label: "Night" }, "bg-sakura": { name: "Sakura Garden", label: "Spring" },
 };
 
-const copy = {
+const localizedEffectNames: Record<Exclude<Locale, "zh" | "en">, Partial<Record<EffectId, string>>> = {
+  "zh-Hant": { clean: "原相機", bighead: "宇宙大頭", squish: "窄臉怪", wave: "果凍臉", stretch: "橫向拉伸", fisheye: "魚眼泡泡", mirror: "對稱星人", quad: "四格分身", kaleido: "萬花筒", flip: "上下顛倒", pixel: "像素玩家", vhs: "錄影帶", sepia: "舊日相紙", thermal: "熱成像", noir: "黑白電影", comic: "普普漫畫", poster: "海報色塊", sketch: "鉛筆速寫", neon: "霓虹夜遊", ice: "冰川藍調", sunset: "落日橘光", candy: "糖果宇宙", dream: "柔焦夢境", xray: "X 光片", newyear: "新年納福", valentine: "情人節心動", christmas: "聖誕快樂", halloween: "萬聖夜", birthday: "生日派對", "bg-custom": "我的背景", "bg-beach": "夏日海灘", "bg-space": "深空漫遊", "bg-city": "霓虹都市", "bg-sakura": "櫻花庭院" },
+  ja: { clean: "オリジナル", bighead: "宇宙ビッグヘッド", squish: "ミニフェイス", wave: "ゼリーフェイス", stretch: "ワイドストレッチ", fisheye: "魚眼バブル", mirror: "左右対称", quad: "4分身", kaleido: "万華鏡", flip: "上下反転", pixel: "ピクセル", vhs: "ビデオテープ", sepia: "古い写真", thermal: "サーマル", noir: "白黒映画", comic: "ポップコミック", poster: "ポスター", sketch: "鉛筆スケッチ", neon: "ネオンナイト", ice: "アイスブルー", sunset: "夕焼け", candy: "キャンディ", dream: "ソフトドリーム", xray: "X線", newyear: "お正月", valentine: "バレンタイン", christmas: "クリスマス", halloween: "ハロウィン", birthday: "誕生日パーティー", "bg-custom": "マイ背景", "bg-beach": "夏のビーチ", "bg-space": "宇宙旅行", "bg-city": "ネオンシティ", "bg-sakura": "桜の庭" },
+  ko: { clean: "원본 카메라", bighead: "우주 대두", squish: "작은 얼굴", wave: "젤리 얼굴", stretch: "가로 늘이기", fisheye: "어안 버블", mirror: "대칭 외계인", quad: "네쌍둥이", kaleido: "만화경", flip: "상하 반전", pixel: "픽셀 플레이어", vhs: "비디오테이프", sepia: "옛날 사진", thermal: "열화상", noir: "흑백 영화", comic: "팝 코믹", poster: "포스터 컬러", sketch: "연필 스케치", neon: "네온 나이트", ice: "빙하 블루", sunset: "선셋 오렌지", candy: "캔디 우주", dream: "소프트 드림", xray: "엑스레이", newyear: "새해 복", valentine: "밸런타인", christmas: "메리 크리스마스", halloween: "핼러윈", birthday: "생일 파티", "bg-custom": "내 배경", "bg-beach": "여름 해변", "bg-space": "우주 여행", "bg-city": "네온 도시", "bg-sakura": "벚꽃 정원" },
+  th: { clean: "กล้องปกติ", bighead: "หัวโตอวกาศ", squish: "หน้าเล็ก", wave: "หน้าเยลลี่", stretch: "หน้ายืด", fisheye: "เลนส์ตาปลา", mirror: "หน้าสมมาตร", quad: "สี่ร่าง", kaleido: "ภาพลานตา", flip: "กลับหัว", pixel: "พิกเซล", vhs: "วิดีโอเทป", sepia: "ภาพเก่า", thermal: "ภาพความร้อน", noir: "หนังขาวดำ", comic: "ป๊อปคอมิก", poster: "สีโปสเตอร์", sketch: "ภาพดินสอ", neon: "นีออนไนท์", ice: "ฟ้าน้ำแข็ง", sunset: "แสงอาทิตย์ตก", candy: "จักรวาลลูกกวาด", dream: "ฝันนุ่มนวล", xray: "เอ็กซเรย์", newyear: "ตรุษจีน", valentine: "วาเลนไทน์", christmas: "คริสต์มาส", halloween: "ฮาโลวีน", birthday: "ปาร์ตี้วันเกิด", "bg-custom": "พื้นหลังของฉัน", "bg-beach": "ชายหาดฤดูร้อน", "bg-space": "ท่องอวกาศ", "bg-city": "เมืองนีออน", "bg-sakura": "สวนซากุระ" },
+  ms: { clean: "Kamera Asal", bighead: "Kepala Besar Kosmik", squish: "Wajah Kecil", wave: "Wajah Jeli", stretch: "Regang Lebar", fisheye: "Gelembung Mata Ikan", mirror: "Wajah Simetri", quad: "Empat Klon", kaleido: "Kaleidoskop", flip: "Terbalik", pixel: "Pemain Piksel", vhs: "Pita Video", sepia: "Foto Lama", thermal: "Pandangan Haba", noir: "Filem Hitam Putih", comic: "Komik Pop", poster: "Warna Poster", sketch: "Lakaran Pensel", neon: "Malam Neon", ice: "Biru Glasier", sunset: "Cahaya Senja", candy: "Alam Gula-gula", dream: "Mimpi Lembut", xray: "Sinar-X", newyear: "Tahun Baharu", valentine: "Hari Valentine", christmas: "Hari Krismas", halloween: "Halloween", birthday: "Pesta Hari Jadi", "bg-custom": "Latar Saya", "bg-beach": "Pantai Musim Panas", "bg-space": "Angkasa Lepas", "bg-city": "Bandar Neon", "bg-sakura": "Taman Sakura" },
+};
+
+const localeOptions: { id: Locale; label: string; lang: string }[] = [
+  { id: "zh", label: "简", lang: "zh-CN" }, { id: "zh-Hant", label: "繁", lang: "zh-TW" }, { id: "en", label: "EN", lang: "en" },
+  { id: "ja", label: "日本語", lang: "ja" }, { id: "ko", label: "한국어", lang: "ko" }, { id: "th", label: "ไทย", lang: "th" }, { id: "ms", label: "BM", lang: "ms" },
+];
+
+const baseCopy = {
   zh: {
     home: "Fun Camera Studio 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
     lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", browse: "浏览效果",
@@ -72,6 +93,15 @@ const copy = {
     footer: "Your face. Your device. Your fun.", resultAria: "Photo result", close: "Close result", resultTitle: "Okay, this one is fun.", localOnly: "Created only on this device",
     retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect", customBackground: "Choose your own background image", backgroundLoading: "AI is finding you…",
   },
+} as const;
+
+const copy = {
+  ...baseCopy,
+  "zh-Hant": { ...baseCopy.zh, home: "Fun Camera Studio 首頁", privacy: "畫面僅在本機處理", howLink: "怎麼玩？", headlineA: "認真生活，", headlineB: "偶爾變形。", lede: "打開相機，挑一個奇怪模板。三秒以後，你可能會認識一個全新的自己。", start: "開啟相機", browse: "瀏覽效果", note: "無需註冊 · 不上傳原圖 · 免費玩", readyTitle: "準備好變形了嗎？", readyText: "點擊下方按鈕開啟相機", allow: "允許相機存取", loading: "正在喚醒鏡頭…", deniedTitle: "無法使用相機", deniedText: "請在瀏覽器設定中允許相機存取，然後重試。", retry: "重新開啟相機", effects: "效果", flip: "翻轉", pickerTitle: "選擇一個效果", pickerHint: "依分類瀏覽並點擊使用", surprise: "隨機來一個", effectsTitle: "今天想變成誰？", effectsText: "從經典變形、鏡像分身到節日裝扮與自訂背景。所有效果都即時產生。", liveEffects: "個即時效果", step1: "開鏡頭", step1Text: "授權只用於目前頁面，關閉頁面後相機隨即停止。", step2: "挑一個怪樣子", step2Text: "大頭、果凍、像素或霓虹，即時預覽並自由切換。", step3: "留下這一秒", step3Text: "倒數拍照並儲存到裝置，由你決定是否分享。", footer: "你的臉，你的裝置，你的快樂。", resultTitle: "這一張，有點意思。", localOnly: "圖片只在目前裝置產生", retake: "重新拍", save: "儲存照片 ↓", customBackground: "選擇自己的背景圖片", backgroundLoading: "AI 正在辨識人像…" },
+  ja: { ...baseCopy.en, home: "Fun Camera Studio ホーム", privacy: "端末内のみで処理", howLink: "遊び方", headlineA: "人生は真剣に。", headlineB: "顔は自由に。", lede: "カメラを開いて、気になるエフェクトを選択。3秒で新しい自分に出会えます。", start: "カメラを開く", browse: "エフェクトを見る", note: "登録不要 · 原画アップロードなし · 無料", readyTitle: "変身する準備はいい？", readyText: "下のボタンでカメラを有効にします", allow: "カメラを許可", loading: "カメラを起動中…", deniedTitle: "カメラを利用できません", deniedText: "ブラウザ設定でカメラを許可して再試行してください。", retry: "もう一度試す", effects: "エフェクト", flip: "反転", pickerTitle: "エフェクトを選ぶ", pickerHint: "カテゴリから選んでタップ", surprise: "おまかせ", effectsTitle: "今日は誰になる？", effectsText: "顔変形、ミラー、季節テーマ、カスタム背景まで。すべてリアルタイムです。", liveEffects: "種類", step1: "カメラを開く", step1Text: "権限はこのページだけで使用されます。", step2: "スタイルを選ぶ", step2Text: "リアルタイムで確認しながら自由に切り替え。", step3: "瞬間を残す", step3Text: "カウントダウン撮影して端末に保存。", footer: "あなたの顔。あなたの端末。あなたの楽しみ。", resultTitle: "これは、いい一枚。", localOnly: "この端末内でのみ生成", retake: "撮り直す", save: "写真を保存 ↓", customBackground: "背景画像を選択", backgroundLoading: "AIが人物を認識中…" },
+  ko: { ...baseCopy.en, home: "Fun Camera Studio 홈", privacy: "기기에서만 처리", howLink: "사용법", headlineA: "삶은 진지하게,", headlineB: "얼굴은 자유롭게.", lede: "카메라를 열고 재미있는 효과를 골라 보세요. 3초 후 새로운 나를 만납니다.", start: "카메라 열기", browse: "효과 둘러보기", note: "가입 없음 · 원본 업로드 없음 · 무료", readyTitle: "변신할 준비됐나요?", readyText: "아래 버튼을 눌러 카메라를 켜세요", allow: "카메라 허용", loading: "카메라를 깨우는 중…", deniedTitle: "카메라를 사용할 수 없습니다", deniedText: "브라우저 설정에서 카메라를 허용한 뒤 다시 시도하세요.", retry: "다시 시도", effects: "효과", flip: "전환", pickerTitle: "효과 선택", pickerHint: "카테고리를 보고 탭하여 적용", surprise: "랜덤 효과", effectsTitle: "오늘은 누구로 변할까요?", effectsText: "얼굴 변형과 미러부터 시즌 테마, 사용자 배경까지 모두 실시간으로 즐기세요.", liveEffects: "개 효과", step1: "카메라 열기", step1Text: "권한은 현재 페이지에서만 사용됩니다.", step2: "스타일 고르기", step2Text: "실시간 미리보기로 마음껏 바꿔 보세요.", step3: "순간 남기기", step3Text: "카운트다운 촬영 후 기기에 저장하세요.", footer: "내 얼굴. 내 기기. 내 즐거움.", resultTitle: "이 사진, 꽤 재미있네요.", localOnly: "현재 기기에서만 생성됨", retake: "다시 찍기", save: "사진 저장 ↓", customBackground: "내 배경 이미지 선택", backgroundLoading: "AI가 인물을 찾는 중…" },
+  th: { ...baseCopy.en, home: "หน้าแรก Fun Camera Studio", privacy: "ประมวลผลบนอุปกรณ์เท่านั้น", howLink: "วิธีเล่น", headlineA: "จริงจังกับชีวิต", headlineB: "สนุกกับใบหน้า", lede: "เปิดกล้อง เลือกเอฟเฟกต์แปลกใหม่ แล้วพบตัวคุณในเวอร์ชันใหม่ภายในสามวินาที", start: "เปิดกล้อง", browse: "ดูเอฟเฟกต์", note: "ไม่ต้องสมัคร · ไม่อัปโหลดภาพต้นฉบับ · เล่นฟรี", readyTitle: "พร้อมแปลงโฉมหรือยัง?", readyText: "แตะปุ่มด้านล่างเพื่อเปิดกล้อง", allow: "อนุญาตกล้อง", loading: "กำลังเปิดกล้อง…", deniedTitle: "ไม่สามารถใช้กล้องได้", deniedText: "โปรดอนุญาตกล้องในการตั้งค่าเบราว์เซอร์แล้วลองอีกครั้ง", retry: "ลองเปิดกล้องอีกครั้ง", effects: "เอฟเฟกต์", flip: "สลับกล้อง", pickerTitle: "เลือกเอฟเฟกต์", pickerHint: "เลือกหมวดหมู่แล้วแตะเพื่อใช้", surprise: "สุ่มให้ฉัน", effectsTitle: "วันนี้อยากเป็นใคร?", effectsText: "ตั้งแต่การบิดหน้าและกระจก ไปจนถึงเทศกาลและพื้นหลังของคุณ ทุกอย่างเกิดขึ้นแบบเรียลไทม์", liveEffects: "เอฟเฟกต์", step1: "เปิดกล้อง", step1Text: "สิทธิ์ใช้เฉพาะในหน้านี้เท่านั้น", step2: "เลือกสไตล์", step2Text: "ดูตัวอย่างสดและเปลี่ยนได้ตามใจ", step3: "เก็บช่วงเวลานี้", step3Text: "ถ่ายด้วยตัวนับถอยหลังและบันทึกลงอุปกรณ์", footer: "ใบหน้าของคุณ อุปกรณ์ของคุณ ความสนุกของคุณ", resultTitle: "รูปนี้สนุกดีนะ", localOnly: "สร้างบนอุปกรณ์นี้เท่านั้น", retake: "ถ่ายใหม่", save: "บันทึกรูป ↓", customBackground: "เลือกภาพพื้นหลังของคุณ", backgroundLoading: "AI กำลังค้นหาบุคคล…" },
+  ms: { ...baseCopy.en, home: "Laman utama Fun Camera Studio", privacy: "Diproses pada peranti sahaja", howLink: "Cara bermain", headlineA: "Hidup dengan serius.", headlineB: "Wajah biar ceria.", lede: "Buka kamera, pilih kesan yang pelik dan temui versi baharu diri anda dalam tiga saat.", start: "Buka kamera", browse: "Lihat kesan", note: "Tanpa akaun · Tiada muat naik asal · Percuma", readyTitle: "Sedia untuk berubah?", readyText: "Tekan butang di bawah untuk mengaktifkan kamera", allow: "Benarkan kamera", loading: "Menghidupkan kamera…", deniedTitle: "Kamera tidak tersedia", deniedText: "Benarkan akses kamera dalam tetapan pelayar, kemudian cuba lagi.", retry: "Cuba kamera lagi", effects: "Kesan", flip: "Tukar", pickerTitle: "Pilih kesan", pickerHint: "Lihat kategori dan tekan untuk guna", surprise: "Pilih secara rawak", effectsTitle: "Siapa anda hari ini?", effectsText: "Daripada ubah bentuk dan cermin hingga tema perayaan dan latar sendiri—semuanya secara langsung.", liveEffects: "kesan langsung", step1: "Buka kamera", step1Text: "Kebenaran hanya digunakan pada halaman ini.", step2: "Pilih gaya", step2Text: "Pratonton langsung dan tukar sesuka hati.", step3: "Simpan detik ini", step3Text: "Ambil foto kira detik dan simpan pada peranti.", footer: "Wajah anda. Peranti anda. Keseronokan anda.", resultTitle: "Foto ini memang menarik.", localOnly: "Dihasilkan pada peranti ini sahaja", retake: "Ambil semula", save: "Simpan foto ↓", customBackground: "Pilih imej latar anda", backgroundLoading: "AI sedang mengesan anda…" },
 } as const;
 
 const effects: Effect[] = [
@@ -409,8 +439,12 @@ export default function Home() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fun-camera-locale");
-    if (saved === "zh" || saved === "en") window.setTimeout(() => setLocale(saved), 0);
+    if (localeOptions.some((option) => option.id === saved)) window.setTimeout(() => setLocale(saved as Locale), 0);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = localeOptions.find((option) => option.id === locale)?.lang ?? "en";
+  }, [locale]);
 
   useEffect(() => {
     activeEffectRef.current = activeEffect;
@@ -559,16 +593,15 @@ export default function Home() {
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
   const t = copy[locale];
-  const categoryName = (category: CategoryId) => locale === "zh" ? categories.find((item) => item.id === category)?.name ?? "推荐" : categoryEnglish[category];
-  const effectName = (effect: Effect) => locale === "zh" ? effect.name : effectEnglish[effect.id].name;
-  const effectLabel = (effect: Effect) => locale === "zh" ? effect.label : effectEnglish[effect.id].label;
+  const categoryName = (category: CategoryId) => locale === "zh" ? categories.find((item) => item.id === category)?.name ?? "推荐" : locale === "en" ? categoryEnglish[category] : categoryLocalized[locale][category];
+  const effectName = (effect: Effect) => locale === "zh" ? effect.name : locale === "en" ? effectEnglish[effect.id].name : localizedEffectNames[locale][effect.id] ?? effectEnglish[effect.id].name;
+  const effectLabel = (effect: Effect) => locale === "zh" || locale === "zh-Hant" ? effect.label : effectEnglish[effect.id].label;
   const currentCategoryName = categoryName(current.category);
   const displayedEffects = effectsForCategory(activeCategory);
 
   const changeLocale = (next: Locale) => {
     setLocale(next);
     window.localStorage.setItem("fun-camera-locale", next);
-    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
   };
 
   const chooseCategory = (category: CategoryId) => {
@@ -599,8 +632,7 @@ export default function Home() {
         <div className="privacy-pill"><span />{t.privacy}</div>
         <div className="header-actions">
           <div className="language-switch" aria-label="Language">
-            <button type="button" className={locale === "zh" ? "active" : ""} onClick={() => changeLocale("zh")}>中</button>
-            <button type="button" className={locale === "en" ? "active" : ""} onClick={() => changeLocale("en")}>EN</button>
+            {localeOptions.map((option) => <button key={option.id} type="button" className={locale === option.id ? "active" : ""} onClick={() => changeLocale(option.id)} lang={option.lang}>{option.label}</button>)}
           </div>
           <button className="about-button" type="button" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}>{t.howLink}</button>
         </div>
