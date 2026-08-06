@@ -182,8 +182,11 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
   .hero { min-height: auto; padding: 54px 16px 64px; gap: 48px; }
   .hero h1 { font-size: clamp(52px, 16vw, 72px); }
   .lede { margin-top: 28px; font-size: 16px; }
-  .hero-actions { flex-direction: column; align-items: stretch; }
-  .primary-cta { justify-content: space-between; }
+  .hero-actions { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 9px; align-items: stretch; }
+  .primary-cta, .secondary-cta { min-width: 0; min-height: 54px; padding-left: 16px; padding-right: 8px; justify-content: space-between; font-size: 13px; white-space: nowrap; }
+  .primary-cta { gap: 8px; }
+  .primary-cta b { width: 38px; height: 38px; flex: 0 0 38px; }
+  .secondary-cta { padding-left: 10px; padding-right: 10px; justify-content: center; }
   .studio-card { width: 100%; padding: 9px; border-radius: 24px; }
   .effect-picker { inset: 9px; padding: 17px; border-radius: 17px; }
   .picker-effects > button { min-height: 78px; padding: 8px; grid-template-columns: 42px 1fr; }
