@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import { FilesetResolver, ImageSegmenter } from "@mediapipe/tasks-vision";
 
 type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color" | "festival" | "background";
 type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura";
@@ -57,7 +58,7 @@ const copy = {
     categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
     step2: "挑一个怪样子", step2Text: "大头、果冻、像素或霓虹，实时预览，不满意就继续换。", step3: "留下这一秒", step3Text: "倒计时拍照，下载到设备。你决定它要不要被分享。",
     footer: "你的脸，你的设备，你的快乐。", resultAria: "拍照结果", close: "关闭结果", resultTitle: "这一张，有点意思。", localOnly: "图片只生成在当前设备",
-    retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片", customBackground: "选择自己的背景图片",
+    retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片", customBackground: "选择自己的背景图片", backgroundLoading: "AI 正在识别人像…",
   },
   en: {
     home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
@@ -69,7 +70,7 @@ const copy = {
     categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
     step2: "Pick something weird", step2Text: "Big head, jelly, pixel or neon—preview it live and keep switching.", step3: "Keep the moment", step3Text: "Take a timed photo and save it. You decide whether it gets shared.",
     footer: "Your face. Your device. Your fun.", resultAria: "Photo result", close: "Close result", resultTitle: "Okay, this one is fun.", localOnly: "Created only on this device",
-    retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect", customBackground: "Choose your own background image",
+    retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect", customBackground: "Choose your own background image", backgroundLoading: "AI is finding you…",
   },
 } as const;
 
@@ -177,6 +178,7 @@ function renderEffect(
   effect: EffectId,
   tick: number,
   customBackground?: HTMLImageElement | null,
+  personMask?: HTMLCanvasElement | null,
 ) {
   ctx.save();
   ctx.clearRect(0, 0, width, height);
@@ -199,14 +201,21 @@ function renderEffect(
       const icons: Record<string, string> = { "bg-custom": "＋", "bg-beach": "☀️  〰️", "bg-space": "✦  🪐  ·", "bg-city": "▥  ▦  ▥", "bg-sakura": "🌸  〰  🌸" };
       ctx.fillText(icons[effect], width / 2, height * .25);
     }
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.38)"; ctx.shadowBlur = 28;
-    ctx.beginPath(); ctx.roundRect(width * .16, height * .18, width * .68, height * .72, width * .08); ctx.clip();
-    ctx.translate(width * .16, height * .18);
-    drawCover(ctx, source, sourceWidth, sourceHeight, width * .68, height * .72);
-    ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,.72)"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.roundRect(width * .16, height * .18, width * .68, height * .72, width * .08); ctx.stroke();
+    const person = document.createElement("canvas");
+    person.width = width; person.height = height;
+    const personContext = person.getContext("2d");
+    if (personContext) {
+      drawCover(personContext, source, sourceWidth, sourceHeight, width, height);
+      if (personMask) {
+        personContext.globalCompositeOperation = "destination-in";
+        personContext.filter = "blur(2px)";
+        personContext.drawImage(personMask, 0, 0, width, height);
+        personContext.filter = "none";
+      }
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 18;
+      ctx.globalAlpha = personMask ? 1 : .18;
+      ctx.drawImage(person, 0, 0); ctx.restore();
+    }
   } else if (effect === "wave") {
     const sliceHeight = 8;
     const buffer = document.createElement("canvas");
@@ -356,6 +365,11 @@ export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backgroundInputRef = useRef<HTMLInputElement>(null);
   const customBackgroundRef = useRef<HTMLImageElement | null>(null);
+  const segmenterRef = useRef<ImageSegmenter | null>(null);
+  const segmenterLoadingRef = useRef<Promise<void> | null>(null);
+  const personMaskRef = useRef<HTMLCanvasElement | null>(null);
+  const segmentationSourceRef = useRef<HTMLCanvasElement | null>(null);
+  const lastSegmentationRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
@@ -369,6 +383,29 @@ export default function Home() {
   const [flash, setFlash] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [backgroundRevision, setBackgroundRevision] = useState(0);
+  const [segmenterReady, setSegmenterReady] = useState(false);
+
+  const initializeSegmenter = useCallback(() => {
+    if (segmenterRef.current || segmenterLoadingRef.current) return segmenterLoadingRef.current;
+    segmenterLoadingRef.current = (async () => {
+      const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+      const options = { runningMode: "VIDEO" as const, outputConfidenceMasks: true, outputCategoryMask: false };
+      try {
+        segmenterRef.current = await ImageSegmenter.createFromOptions(vision, {
+          ...options, baseOptions: { modelAssetPath: "/mediapipe/selfie_segmenter_landscape.tflite", delegate: "GPU" },
+        });
+      } catch {
+        segmenterRef.current = await ImageSegmenter.createFromOptions(vision, {
+          ...options, baseOptions: { modelAssetPath: "/mediapipe/selfie_segmenter_landscape.tflite", delegate: "CPU" },
+        });
+      }
+      setSegmenterReady(true);
+    })().catch(() => {
+      segmenterLoadingRef.current = null;
+      setSegmenterReady(false);
+    });
+    return segmenterLoadingRef.current;
+  }, []);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fun-camera-locale");
@@ -391,7 +428,33 @@ export default function Home() {
     const sourceHeight = video?.videoHeight;
 
     if (source && sourceWidth && sourceHeight) {
-      renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick, customBackgroundRef.current);
+      if (activeEffectRef.current.startsWith("bg-") && segmenterRef.current && tick - lastSegmentationRef.current > 80) {
+        lastSegmentationRef.current = tick;
+        const segmentationSource = segmentationSourceRef.current ?? document.createElement("canvas");
+        segmentationSource.width = canvas.width; segmentationSource.height = canvas.height;
+        segmentationSourceRef.current = segmentationSource;
+        const segmentationContext = segmentationSource.getContext("2d");
+        if (segmentationContext) {
+          segmentationContext.clearRect(0, 0, canvas.width, canvas.height);
+          drawCover(segmentationContext, source, sourceWidth, sourceHeight, canvas.width, canvas.height);
+          const result = segmenterRef.current.segmentForVideo(segmentationSource, tick);
+          const mask = result.confidenceMasks?.[0];
+          if (mask) {
+            const values = mask.getAsFloat32Array();
+            const imageData = new ImageData(mask.width, mask.height);
+            for (let index = 0; index < values.length; index += 1) {
+              const alpha = Math.max(0, Math.min(255, Math.round((values[index] - .15) * 340)));
+              const offset = index * 4;
+              imageData.data[offset] = 255; imageData.data[offset + 1] = 255; imageData.data[offset + 2] = 255; imageData.data[offset + 3] = alpha;
+            }
+            const maskCanvas = personMaskRef.current ?? document.createElement("canvas");
+            maskCanvas.width = mask.width; maskCanvas.height = mask.height;
+            maskCanvas.getContext("2d")?.putImageData(imageData, 0, 0);
+            personMaskRef.current = maskCanvas;
+          }
+        }
+      }
+      renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick, customBackgroundRef.current, personMaskRef.current);
     }
 
   }, []);
@@ -415,7 +478,10 @@ export default function Home() {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
   }, []);
 
-  useEffect(() => () => stopCamera(), [stopCamera]);
+  useEffect(() => () => {
+    stopCamera();
+    segmenterRef.current?.close();
+  }, [stopCamera]);
 
   const startCamera = async (mode = facingMode) => {
     setCameraState("loading");
@@ -483,6 +549,7 @@ export default function Home() {
       setBackgroundRevision((value) => value + 1);
       setActiveEffect("bg-custom");
       setActiveCategory("background");
+      initializeSegmenter();
       setPickerOpen(false);
       URL.revokeObjectURL(objectUrl);
     };
@@ -508,6 +575,7 @@ export default function Home() {
     setActiveCategory(category);
     const first = effectsForCategory(category)[0];
     if (first) setActiveEffect(first.id);
+    if (category === "background") initializeSegmenter();
   };
 
   const chooseEffect = (effect: Effect) => {
@@ -517,6 +585,7 @@ export default function Home() {
     }
     setActiveEffect(effect.id);
     setActiveCategory(effect.category);
+    if (effect.category === "background") initializeSegmenter();
     setPickerOpen(false);
   };
 
@@ -580,6 +649,7 @@ export default function Home() {
             {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
             {flash && <div className="flash" />}
             {cameraState === "live" && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
+            {cameraState === "live" && current.category === "background" && !segmenterReady && <div className="segmenter-status"><span className="loader" />{t.backgroundLoading}</div>}
           </div>
 
           <div className="studio-controls">

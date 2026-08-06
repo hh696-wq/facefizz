@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "dist/**",
     "out/**",
     "build/**",
+    "public/mediapipe/**/*.js",
     "next-env.d.ts",
   ]),
   eslint.configs.recommended,
