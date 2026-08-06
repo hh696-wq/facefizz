@@ -4,6 +4,7 @@ import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
 type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color";
 type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray";
+type Locale = "zh" | "en";
 
 type Effect = {
   id: EffectId;
@@ -22,6 +23,48 @@ const categories: { id: CategoryId; name: string; icon: string }[] = [
   { id: "retro", name: "复古像素", icon: "▦" },
   { id: "color", name: "色彩氛围", icon: "◒" },
 ];
+
+const categoryEnglish: Record<CategoryId, string> = {
+  featured: "Featured", warp: "Face Warp", mirror: "Mirror & Clone", art: "Art Filters", retro: "Retro & Pixel", color: "Color Moods",
+};
+
+const effectEnglish: Record<EffectId, { name: string; label: string }> = {
+  clean: { name: "Original", label: "Natural" }, bighead: { name: "Cosmic Big Head", label: "Popular" }, squish: { name: "Tiny Face", label: "Squeeze" },
+  wave: { name: "Jelly Face", label: "Motion" }, stretch: { name: "Wide Stretch", label: "Stretch" }, fisheye: { name: "Fisheye Bubble", label: "Bulge" },
+  mirror: { name: "Symmetry Alien", label: "Mirror" }, quad: { name: "Four Clones", label: "4-up" }, kaleido: { name: "Kaleidoscope", label: "Classic" },
+  flip: { name: "Upside Down", label: "Flip" }, xray: { name: "X-Ray", label: "Invert" }, noir: { name: "Film Noir", label: "Contrast" },
+  comic: { name: "Pop Comic", label: "Popular" }, poster: { name: "Poster Blocks", label: "Bold Color" }, sketch: { name: "Pencil Sketch", label: "Drawing" },
+  dream: { name: "Soft Dream", label: "Glow" }, pixel: { name: "Pixel Player", label: "8-bit" }, vhs: { name: "Video Tape", label: "VHS" },
+  sepia: { name: "Old Photo", label: "Sepia" }, thermal: { name: "Thermal View", label: "Experimental" }, neon: { name: "Neon Night", label: "Saturated" },
+  ice: { name: "Glacier Blue", label: "Cool" }, sunset: { name: "Sunset Orange", label: "Warm" }, candy: { name: "Candy Space", label: "Sweet" },
+};
+
+const copy = {
+  zh: {
+    home: "Fun Camera Studio 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
+    lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", upload: "上传一张照片",
+    note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
+    loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "可以检查浏览器权限，或先上传照片体验。", random: "随机", flip: "翻转",
+    randomAria: "随机选择效果", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
+    effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。",
+    categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
+    step2: "挑一个怪样子", step2Text: "大头、果冻、像素或霓虹，实时预览，不满意就继续换。", step3: "留下这一秒", step3Text: "倒计时拍照，下载到设备。你决定它要不要被分享。",
+    footer: "你的脸，你的设备，你的快乐。", resultAria: "拍照结果", close: "关闭结果", resultTitle: "这一张，有点意思。", localOnly: "图片只生成在当前设备",
+    retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片",
+  },
+  en: {
+    home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
+    lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", upload: "Upload a photo",
+    note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
+    loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Check browser permissions, or upload a photo instead.", random: "Random", flip: "Flip",
+    randomAria: "Choose a random effect", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
+    effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to art and color filters. Everything happens live; a photo exists only when you press the shutter.",
+    categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
+    step2: "Pick something weird", step2Text: "Big head, jelly, pixel or neon—preview it live and keep switching.", step3: "Keep the moment", step3Text: "Take a timed photo and save it. You decide whether it gets shared.",
+    footer: "Your face. Your device. Your fun.", resultAria: "Photo result", close: "Close result", resultTitle: "Okay, this one is fun.", localOnly: "Created only on this device",
+    retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect",
+  },
+} as const;
 
 const effects: Effect[] = [
   { id: "clean", name: "原相机", emoji: "✦", label: "自然", color: "#d8ff66", category: "featured" },
@@ -255,6 +298,7 @@ export default function Home() {
   const frameRef = useRef<number | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
+  const [locale, setLocale] = useState<Locale>("zh");
   const [activeEffect, setActiveEffect] = useState<EffectId>("bighead");
   const [activeCategory, setActiveCategory] = useState<CategoryId>("featured");
   const [cameraState, setCameraState] = useState<"idle" | "loading" | "live" | "denied" | "upload">("idle");
@@ -262,6 +306,11 @@ export default function Home() {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("fun-camera-locale");
+    if (saved === "zh" || saved === "en") window.setTimeout(() => setLocale(saved), 0);
+  }, []);
 
   useEffect(() => {
     activeEffectRef.current = activeEffect;
@@ -375,8 +424,18 @@ export default function Home() {
   };
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
-  const currentCategoryName = categories.find((category) => category.id === current.category)?.name ?? "推荐";
+  const t = copy[locale];
+  const categoryName = (category: CategoryId) => locale === "zh" ? categories.find((item) => item.id === category)?.name ?? "推荐" : categoryEnglish[category];
+  const effectName = (effect: Effect) => locale === "zh" ? effect.name : effectEnglish[effect.id].name;
+  const effectLabel = (effect: Effect) => locale === "zh" ? effect.label : effectEnglish[effect.id].label;
+  const currentCategoryName = categoryName(current.category);
   const displayedEffects = effectsForCategory(activeCategory);
+
+  const changeLocale = (next: Locale) => {
+    setLocale(next);
+    window.localStorage.setItem("fun-camera-locale", next);
+    document.documentElement.lang = next === "zh" ? "zh-CN" : "en";
+  };
 
   const chooseCategory = (category: CategoryId) => {
     setActiveCategory(category);
@@ -387,26 +446,32 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Fun Camera Studio 首页">
+        <a className="brand" href="#top" aria-label={t.home}>
           <span className="brand-mark">FC</span>
           <span>FUN CAMERA</span>
         </a>
-        <div className="privacy-pill"><span />画面仅在本机处理</div>
-        <button className="about-button" type="button" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}>怎么玩？</button>
+        <div className="privacy-pill"><span />{t.privacy}</div>
+        <div className="header-actions">
+          <div className="language-switch" aria-label="Language">
+            <button type="button" className={locale === "zh" ? "active" : ""} onClick={() => changeLocale("zh")}>中</button>
+            <button type="button" className={locale === "en" ? "active" : ""} onClick={() => changeLocale("en")}>EN</button>
+          </div>
+          <button className="about-button" type="button" onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}>{t.howLink}</button>
+        </div>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">NO PERFECT FACE REQUIRED</p>
-          <h1>认真生活，<br /><em>偶尔变形。</em></h1>
-          <p className="lede">打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。</p>
+          <h1>{t.headlineA}<br /><em>{t.headlineB}</em></h1>
+          <p className="lede">{t.lede}</p>
           <div className="hero-actions">
             <button className="primary-cta" type="button" onClick={() => startCamera()}>
-              <span>开启相机</span><b>↗</b>
+              <span>{t.start}</span><b>↗</b>
             </button>
-            <button className="secondary-cta" type="button" onClick={() => uploadRef.current?.click()}>上传一张照片</button>
+            <button className="secondary-cta" type="button" onClick={() => uploadRef.current?.click()}>{t.upload}</button>
           </div>
-          <div className="tiny-note"><span>✦</span> 无需注册 · 不上传原图 · 免费玩</div>
+          <div className="tiny-note"><span>✦</span> {t.note}</div>
         </div>
 
         <div className="studio-card">
@@ -417,43 +482,43 @@ export default function Home() {
 
           <div className={`camera-stage effect-${activeEffect}`} style={{ "--effect-color": current.color } as React.CSSProperties}>
             <video ref={videoRef} playsInline muted className="source-video" />
-            <canvas ref={canvasRef} width={720} height={720} aria-label="趣味相机实时预览" />
+            <canvas ref={canvasRef} width={720} height={720} aria-label={t.canvasAria} />
             {cameraState === "idle" && (
               <div className="camera-empty">
                 <div className="face-orbit"><span>◉</span></div>
-                <strong>准备好变形了吗？</strong>
-                <p>点击下方按钮开启摄像头</p>
-                <button type="button" onClick={() => startCamera()}>允许相机访问</button>
+                <strong>{t.readyTitle}</strong>
+                <p>{t.readyText}</p>
+                <button type="button" onClick={() => startCamera()}>{t.allow}</button>
               </div>
             )}
-            {cameraState === "loading" && <div className="camera-message"><span className="loader" />正在唤醒镜头…</div>}
+            {cameraState === "loading" && <div className="camera-message"><span className="loader" />{t.loading}</div>}
             {cameraState === "denied" && (
               <div className="camera-empty denied">
                 <div className="face-orbit"><span>×</span></div>
-                <strong>没有拿到相机权限</strong>
-                <p>可以检查浏览器权限，或先上传照片体验。</p>
-                <button type="button" onClick={() => uploadRef.current?.click()}>上传照片</button>
+                <strong>{t.deniedTitle}</strong>
+                <p>{t.deniedText}</p>
+                <button type="button" onClick={() => uploadRef.current?.click()}>{t.upload}</button>
               </div>
             )}
             {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
             {flash && <div className="flash" />}
-            {(cameraState === "live" || cameraState === "upload") && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {current.name}</div>}
+            {(cameraState === "live" || cameraState === "upload") && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
           </div>
 
           <div className="studio-controls">
-            <button className="icon-control" type="button" onClick={randomize} aria-label="随机选择效果"><span>✣</span>随机</button>
-            <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live" && cameraState !== "upload"} aria-label="倒计时拍照"><span /></button>
-            <button className="icon-control" type="button" onClick={switchCamera} disabled={cameraState !== "live"} aria-label="切换前后摄像头"><span>↻</span>翻转</button>
+            <button className="icon-control" type="button" onClick={randomize} aria-label={t.randomAria}><span>✣</span>{t.random}</button>
+            <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live" && cameraState !== "upload"} aria-label={t.captureAria}><span /></button>
+            <button className="icon-control" type="button" onClick={switchCamera} disabled={cameraState !== "live"} aria-label={t.flipAria}><span>↻</span>{t.flip}</button>
           </div>
         </div>
       </section>
 
       <section className="effects-section" aria-labelledby="effects-title">
         <div className="section-heading">
-          <div><p className="eyebrow">CHOOSE YOUR CHAOS</p><h2 id="effects-title">今天想变成谁？</h2></div>
-          <p>从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。</p>
+          <div><p className="eyebrow">CHOOSE YOUR CHAOS</p><h2 id="effects-title">{t.effectsTitle}</h2></div>
+          <p>{t.effectsText}</p>
         </div>
-        <div className="category-tabs" role="tablist" aria-label="效果分类">
+        <div className="category-tabs" role="tablist" aria-label={t.categoriesAria}>
           {categories.map((category) => (
             <button
               key={category.id}
@@ -463,11 +528,11 @@ export default function Home() {
               className={activeCategory === category.id ? "active" : ""}
               onClick={() => chooseCategory(category.id)}
             >
-              <span>{category.icon}</span>{category.name}<small>{effectsForCategory(category.id).length}</small>
+              <span>{category.icon}</span>{categoryName(category.id)}<small>{effectsForCategory(category.id).length}</small>
             </button>
           ))}
         </div>
-        <div className="category-summary"><span>{categories.find((category) => category.id === activeCategory)?.name}</span><p>{displayedEffects.length} 个实时效果</p></div>
+        <div className="category-summary"><span>{categoryName(activeCategory)}</span><p>{displayedEffects.length} {t.liveEffects}</p></div>
         <div className="effect-grid">
           {displayedEffects.map((effect, index) => (
             <button
@@ -479,8 +544,8 @@ export default function Home() {
             >
               <span className="effect-index">0{index + 1}</span>
               <span className="effect-emoji">{effect.emoji}</span>
-              <strong>{effect.name}</strong>
-              <small>{effect.label}</small>
+              <strong>{effectName(effect)}</strong>
+              <small>{effectLabel(effect)}</small>
             </button>
           ))}
         </div>
@@ -489,26 +554,26 @@ export default function Home() {
       <section className="how-section" id="about">
         <p className="eyebrow">THREE STEPS. ZERO PRESSURE.</p>
         <div className="how-grid">
-          <article><span>01</span><h3>开镜头</h3><p>授权只用于当前页面。关闭页面，相机随即停止。</p></article>
-          <article><span>02</span><h3>挑一个怪样子</h3><p>大头、果冻、像素或霓虹，实时预览，不满意就继续换。</p></article>
-          <article><span>03</span><h3>留下这一秒</h3><p>倒计时拍照，下载到设备。你决定它要不要被分享。</p></article>
+          <article><span>01</span><h3>{t.step1}</h3><p>{t.step1Text}</p></article>
+          <article><span>02</span><h3>{t.step2}</h3><p>{t.step2Text}</p></article>
+          <article><span>03</span><h3>{t.step3}</h3><p>{t.step3Text}</p></article>
         </div>
       </section>
 
-      <footer><span>FUN CAMERA STUDIO</span><p>你的脸，你的设备，你的快乐。</p><span>© 2026</span></footer>
+      <footer><span>FUN CAMERA STUDIO</span><p>{t.footer}</p><span>© 2026</span></footer>
 
       <input ref={uploadRef} className="sr-only" type="file" accept="image/*" onChange={handleUpload} />
 
       {result && (
-        <div className="result-modal" role="dialog" aria-modal="true" aria-label="拍照结果">
+        <div className="result-modal" role="dialog" aria-modal="true" aria-label={t.resultAria}>
           <div className="result-panel">
-            <div className="result-top"><span>LOOK AT YOU!</span><button type="button" onClick={() => setResult(null)} aria-label="关闭结果">×</button></div>
+            <div className="result-top"><span>LOOK AT YOU!</span><button type="button" onClick={() => setResult(null)} aria-label={t.close}>×</button></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result} alt={`使用${current.name}效果拍摄的照片`} />
-            <div className="result-copy"><h2>这一张，有点意思。</h2><p>{currentCategoryName} - {current.name} · 图片只生成在当前设备</p></div>
+            <img src={result} alt={`${t.photoAlt}: ${effectName(current)}`} />
+            <div className="result-copy"><h2>{t.resultTitle}</h2><p>{currentCategoryName} - {effectName(current)} · {t.localOnly}</p></div>
             <div className="result-actions">
-              <button type="button" onClick={() => setResult(null)}>重新拍</button>
-              <a href={result} download={`fun-camera-${activeEffect}.jpg`}>保存照片 ↓</a>
+              <button type="button" onClick={() => setResult(null)}>{t.retake}</button>
+              <a href={result} download={`fun-camera-${activeEffect}.jpg`}>{t.save}</a>
             </div>
           </div>
         </div>
