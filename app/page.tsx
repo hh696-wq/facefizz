@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
-type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color";
-type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray";
+type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color" | "festival" | "background";
+type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura";
 type Locale = "zh" | "en";
 
 type Effect = {
@@ -22,10 +22,13 @@ const categories: { id: CategoryId; name: string; icon: string }[] = [
   { id: "art", name: "艺术滤镜", icon: "✎" },
   { id: "retro", name: "复古像素", icon: "▦" },
   { id: "color", name: "色彩氛围", icon: "◒" },
+  { id: "festival", name: "节日装扮", icon: "🎉" },
+  { id: "background", name: "背景场景", icon: "▣" },
 ];
 
 const categoryEnglish: Record<CategoryId, string> = {
   featured: "Featured", warp: "Face Warp", mirror: "Mirror & Clone", art: "Art Filters", retro: "Retro & Pixel", color: "Color Moods",
+  festival: "Festivals", background: "Backgrounds",
 };
 
 const effectEnglish: Record<EffectId, { name: string; label: string }> = {
@@ -37,6 +40,10 @@ const effectEnglish: Record<EffectId, { name: string; label: string }> = {
   dream: { name: "Soft Dream", label: "Glow" }, pixel: { name: "Pixel Player", label: "8-bit" }, vhs: { name: "Video Tape", label: "VHS" },
   sepia: { name: "Old Photo", label: "Sepia" }, thermal: { name: "Thermal View", label: "Experimental" }, neon: { name: "Neon Night", label: "Saturated" },
   ice: { name: "Glacier Blue", label: "Cool" }, sunset: { name: "Sunset Orange", label: "Warm" }, candy: { name: "Candy Space", label: "Sweet" },
+  newyear: { name: "Lunar New Year", label: "Good Fortune" }, valentine: { name: "Valentine Hearts", label: "Love" }, christmas: { name: "Merry Christmas", label: "Snow" },
+  halloween: { name: "Halloween Night", label: "Spooky" }, birthday: { name: "Birthday Party", label: "Celebrate" },
+  "bg-custom": { name: "My Background", label: "Choose Photo" }, "bg-beach": { name: "Summer Beach", label: "Vacation" }, "bg-space": { name: "Deep Space", label: "Cosmic" },
+  "bg-city": { name: "Neon City", label: "Night" }, "bg-sakura": { name: "Sakura Garden", label: "Spring" },
 };
 
 const copy = {
@@ -46,11 +53,11 @@ const copy = {
     note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
     loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "请在浏览器设置中允许相机访问，然后重试。", retry: "重新开启相机", effects: "效果", flip: "翻转",
     effectsAria: "选择指定效果", pickerTitle: "选择一个效果", pickerHint: "分类浏览并点击使用", surprise: "随机来一个", closePicker: "关闭效果选择器", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
-    effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。",
+    effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到节日装扮与自定义背景。效果实时发生，照片只在按下快门时生成。",
     categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
     step2: "挑一个怪样子", step2Text: "大头、果冻、像素或霓虹，实时预览，不满意就继续换。", step3: "留下这一秒", step3Text: "倒计时拍照，下载到设备。你决定它要不要被分享。",
     footer: "你的脸，你的设备，你的快乐。", resultAria: "拍照结果", close: "关闭结果", resultTitle: "这一张，有点意思。", localOnly: "图片只生成在当前设备",
-    retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片",
+    retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片", customBackground: "选择自己的背景图片",
   },
   en: {
     home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
@@ -58,11 +65,11 @@ const copy = {
     note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
     loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Allow camera access in your browser settings, then try again.", retry: "Try camera again", effects: "Effects", flip: "Flip",
     effectsAria: "Choose a specific effect", pickerTitle: "Choose an effect", pickerHint: "Browse a category and tap to apply", surprise: "Surprise me", closePicker: "Close effect picker", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
-    effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to art and color filters. Everything happens live; a photo exists only when you press the shutter.",
+    effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to festival looks and custom backgrounds. Everything happens live; a photo exists only when you press the shutter.",
     categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
     step2: "Pick something weird", step2Text: "Big head, jelly, pixel or neon—preview it live and keep switching.", step3: "Keep the moment", step3Text: "Take a timed photo and save it. You decide whether it gets shared.",
     footer: "Your face. Your device. Your fun.", resultAria: "Photo result", close: "Close result", resultTitle: "Okay, this one is fun.", localOnly: "Created only on this device",
-    retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect",
+    retake: "Retake", save: "Save photo ↓", photoAlt: "Photo captured with an effect", customBackground: "Choose your own background image",
   },
 } as const;
 
@@ -96,6 +103,18 @@ const effects: Effect[] = [
   { id: "ice", name: "冰川蓝调", emoji: "❄", label: "冷色", color: "#72dcff", category: "color" },
   { id: "sunset", name: "落日橘光", emoji: "☀", label: "暖色", color: "#ff9c61", category: "color" },
   { id: "candy", name: "糖果宇宙", emoji: "✺", label: "甜酷", color: "#ff91d7", category: "color" },
+
+  { id: "newyear", name: "新年纳福", emoji: "🧧", label: "好运", color: "#ff5349", category: "festival" },
+  { id: "valentine", name: "情人节心动", emoji: "💘", label: "浪漫", color: "#ff7fab", category: "festival" },
+  { id: "christmas", name: "圣诞快乐", emoji: "🎄", label: "飘雪", color: "#63d39a", category: "festival" },
+  { id: "halloween", name: "万圣夜", emoji: "🎃", label: "搞怪", color: "#ff9b42", category: "festival" },
+  { id: "birthday", name: "生日派对", emoji: "🎂", label: "庆祝", color: "#a98cff", category: "festival" },
+
+  { id: "bg-custom", name: "我的背景", emoji: "＋", label: "选择图片", color: "#d8ff66", category: "background" },
+  { id: "bg-beach", name: "夏日海滩", emoji: "🏖️", label: "度假", color: "#65dfff", category: "background" },
+  { id: "bg-space", name: "深空漫游", emoji: "🪐", label: "宇宙", color: "#9c87ff", category: "background" },
+  { id: "bg-city", name: "霓虹都市", emoji: "🌃", label: "夜景", color: "#ff75ed", category: "background" },
+  { id: "bg-sakura", name: "樱花庭院", emoji: "🌸", label: "春日", color: "#ff9fc4", category: "background" },
 ];
 
 const featuredEffectIds: EffectId[] = ["clean", "bighead", "kaleido", "comic"];
@@ -157,12 +176,38 @@ function renderEffect(
   height: number,
   effect: EffectId,
   tick: number,
+  customBackground?: HTMLImageElement | null,
 ) {
   ctx.save();
   ctx.clearRect(0, 0, width, height);
   ctx.filter = effectFilters[effect] ?? "none";
 
-  if (effect === "wave") {
+  if (effect.startsWith("bg-")) {
+    ctx.filter = "none";
+    if (effect === "bg-custom" && customBackground) {
+      drawCover(ctx, customBackground, customBackground.naturalWidth, customBackground.naturalHeight, width, height);
+    } else {
+      const palettes: Record<string, [string, string]> = {
+        "bg-custom": ["#6651a8", "#191522"], "bg-beach": ["#66d9f2", "#ffd889"], "bg-space": ["#09051f", "#6843aa"],
+        "bg-city": ["#071225", "#e044b2"], "bg-sakura": ["#ffd7e6", "#91d6cb"],
+      };
+      const [top, bottom] = palettes[effect] ?? palettes["bg-custom"];
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, top); gradient.addColorStop(1, bottom);
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
+      ctx.textAlign = "center"; ctx.font = `${Math.round(width * .17)}px sans-serif`;
+      const icons: Record<string, string> = { "bg-custom": "＋", "bg-beach": "☀️  〰️", "bg-space": "✦  🪐  ·", "bg-city": "▥  ▦  ▥", "bg-sakura": "🌸  〰  🌸" };
+      ctx.fillText(icons[effect], width / 2, height * .25);
+    }
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.38)"; ctx.shadowBlur = 28;
+    ctx.beginPath(); ctx.roundRect(width * .16, height * .18, width * .68, height * .72, width * .08); ctx.clip();
+    ctx.translate(width * .16, height * .18);
+    drawCover(ctx, source, sourceWidth, sourceHeight, width * .68, height * .72);
+    ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,.72)"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.roundRect(width * .16, height * .18, width * .68, height * .72, width * .08); ctx.stroke();
+  } else if (effect === "wave") {
     const sliceHeight = 8;
     const buffer = document.createElement("canvas");
     buffer.width = width;
@@ -287,12 +332,30 @@ function renderEffect(
     ctx.fillStyle = effect === "comic" ? "rgba(255, 225, 50, .08)" : "rgba(255, 70, 90, .08)";
     ctx.fillRect(0, 0, width, height);
   }
+  const festivalIcons: Partial<Record<EffectId, string[]>> = {
+    newyear: ["🧧", "✨", "福", "🏮"], valentine: ["💗", "💘", "♡", "✨"], christmas: ["❄️", "🎄", "❄️", "🎁"],
+    halloween: ["🎃", "🦇", "👻", "🌙"], birthday: ["🎈", "🎉", "🎂", "✨"],
+  };
+  const decorations = festivalIcons[effect];
+  if (decorations) {
+    ctx.filter = "none"; ctx.textAlign = "center"; ctx.font = `${Math.round(width * .105)}px sans-serif`;
+    const positions = [[.12, .16], [.84, .2], [.14, .82], [.84, .78]];
+    decorations.forEach((icon, index) => {
+      const [x, y] = positions[index];
+      ctx.save(); ctx.translate(width * x, height * y + Math.sin(tick / 350 + index) * 8); ctx.rotate(index % 2 ? .12 : -.12); ctx.fillText(icon, 0, 0); ctx.restore();
+    });
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `700 ${Math.round(width * .045)}px sans-serif`;
+    const titles: Partial<Record<EffectId, string>> = { newyear: "HAPPY NEW YEAR", valentine: "LOVE IS IN THE AIR", christmas: "MERRY CHRISTMAS", halloween: "TRICK OR TREAT", birthday: "HAPPY BIRTHDAY" };
+    ctx.fillText(titles[effect] ?? "", width / 2, height * .94);
+  }
   ctx.restore();
 }
 
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const backgroundInputRef = useRef<HTMLInputElement>(null);
+  const customBackgroundRef = useRef<HTMLImageElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
@@ -305,6 +368,7 @@ export default function Home() {
   const [result, setResult] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [backgroundRevision, setBackgroundRevision] = useState(0);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fun-camera-locale");
@@ -327,7 +391,7 @@ export default function Home() {
     const sourceHeight = video?.videoHeight;
 
     if (source && sourceWidth && sourceHeight) {
-      renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick);
+      renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick, customBackgroundRef.current);
     }
 
   }, []);
@@ -343,7 +407,7 @@ export default function Home() {
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, [activeEffect, cameraState, drawFrame]);
+  }, [activeEffect, backgroundRevision, cameraState, drawFrame]);
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -409,6 +473,23 @@ export default function Home() {
     setPickerOpen(false);
   };
 
+  const handleBackgroundUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      customBackgroundRef.current = image;
+      setBackgroundRevision((value) => value + 1);
+      setActiveEffect("bg-custom");
+      setActiveCategory("background");
+      setPickerOpen(false);
+      URL.revokeObjectURL(objectUrl);
+    };
+    image.src = objectUrl;
+    event.target.value = "";
+  };
+
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
   const t = copy[locale];
   const categoryName = (category: CategoryId) => locale === "zh" ? categories.find((item) => item.id === category)?.name ?? "推荐" : categoryEnglish[category];
@@ -430,6 +511,10 @@ export default function Home() {
   };
 
   const chooseEffect = (effect: Effect) => {
+    if (effect.id === "bg-custom") {
+      backgroundInputRef.current?.click();
+      return;
+    }
     setActiveEffect(effect.id);
     setActiveCategory(effect.category);
     setPickerOpen(false);
@@ -557,7 +642,7 @@ export default function Home() {
               key={effect.id}
               type="button"
               className={`effect-card ${activeEffect === effect.id ? "active" : ""}`}
-              onClick={() => setActiveEffect(effect.id)}
+              onClick={() => chooseEffect(effect)}
               style={{ "--card-color": effect.color } as React.CSSProperties}
             >
               <span className="effect-index">0{index + 1}</span>
@@ -579,6 +664,8 @@ export default function Home() {
       </section>
 
       <footer><span>FUN CAMERA STUDIO</span><p>{t.footer}</p><span>© 2026</span></footer>
+
+      <input ref={backgroundInputRef} className="sr-only" type="file" accept="image/*" onChange={handleBackgroundUpload} aria-label={t.customBackground} />
 
       {result && (
         <div className="result-modal" role="dialog" aria-modal="true" aria-label={t.resultAria}>
