@@ -78,7 +78,7 @@ const baseCopy = {
     lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", browse: "浏览效果",
     note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
     loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "请在浏览器设置中允许相机访问，然后重试。", retry: "重新开启相机", effects: "效果", flip: "翻转",
-    effectsAria: "选择指定效果", pickerTitle: "选择一个效果", pickerHint: "分类浏览并点击使用", surprise: "随机来一个", closePicker: "关闭效果选择器", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
+    effectsAria: "选择指定效果", pickerTitle: "选择一个效果", pickerHint: "分类浏览并点击使用", surprise: "随机来一个", closePicker: "关闭效果选择器", flipAria: "切换左右镜像", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
     effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到节日装扮与自定义背景。效果实时发生，照片只在按下快门时生成。",
     categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
     step2: "挑一个怪样子", step2Text: "大头、果冻、像素或霓虹，实时预览，不满意就继续换。", step3: "留下这一秒", step3Text: "倒计时拍照，下载到设备。你决定它要不要被分享。",
@@ -90,7 +90,7 @@ const baseCopy = {
     lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", browse: "Browse effects",
     note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
     loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Allow camera access in your browser settings, then try again.", retry: "Try camera again", effects: "Effects", flip: "Flip",
-    effectsAria: "Choose a specific effect", pickerTitle: "Choose an effect", pickerHint: "Browse a category and tap to apply", surprise: "Surprise me", closePicker: "Close effect picker", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
+    effectsAria: "Choose a specific effect", pickerTitle: "Choose an effect", pickerHint: "Browse a category and tap to apply", surprise: "Surprise me", closePicker: "Close effect picker", flipAria: "Toggle horizontal mirror", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
     effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to festival looks and custom backgrounds. Everything happens live; a photo exists only when you press the shutter.",
     categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
     step2: "Pick something weird", step2Text: "Big head, jelly, pixel or neon—preview it live and keep switching.", step3: "Keep the moment", step3Text: "Take a timed photo and save it. You decide whether it gets shared.",
@@ -480,7 +480,7 @@ export default function Home() {
   const [activeEffect, setActiveEffect] = useState<EffectId>("bighead");
   const [activeCategory, setActiveCategory] = useState<CategoryId>("featured");
   const [cameraState, setCameraState] = useState<"idle" | "loading" | "live" | "denied">("idle");
-  const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
+  const [isMirrored, setIsMirrored] = useState(true);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
@@ -590,13 +590,13 @@ export default function Home() {
     segmenterRef.current?.close();
   }, [stopCamera]);
 
-  const startCamera = async (mode = facingMode) => {
+  const startCamera = async () => {
     setCameraState("loading");
     setResult(null);
     stopCamera();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: mode, width: { ideal: 1280 }, height: { ideal: 1280 } },
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1280 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -610,12 +610,6 @@ export default function Home() {
     }
   };
 
-  const switchCamera = async () => {
-    const nextMode = facingMode === "user" ? "environment" : "user";
-    setFacingMode(nextMode);
-    await startCamera(nextMode);
-  };
-
   const capture = () => {
     if (cameraState !== "live") return;
     setCountdown(3);
@@ -626,7 +620,19 @@ export default function Home() {
         window.clearInterval(timer);
         setCountdown(null);
         drawFrame(performance.now());
-        const data = canvasRef.current?.toDataURL("image/jpeg", 0.92);
+        const sourceCanvas = canvasRef.current;
+        let data: string | undefined;
+        if (sourceCanvas && isMirrored) {
+          const exportCanvas = document.createElement("canvas");
+          exportCanvas.width = sourceCanvas.width; exportCanvas.height = sourceCanvas.height;
+          const exportContext = exportCanvas.getContext("2d");
+          if (exportContext) {
+            exportContext.translate(exportCanvas.width, 0); exportContext.scale(-1, 1); exportContext.drawImage(sourceCanvas, 0, 0);
+            data = exportCanvas.toDataURL("image/jpeg", 0.92);
+          }
+        } else {
+          data = sourceCanvas?.toDataURL("image/jpeg", 0.92);
+        }
         if (data) setResult(data);
         setFlash(true);
         window.setTimeout(() => setFlash(false), 220);
@@ -733,7 +739,7 @@ export default function Home() {
 
           <div className={`camera-stage effect-${activeEffect}`} style={{ "--effect-color": current.color } as React.CSSProperties}>
             <video ref={videoRef} playsInline muted className="source-video" />
-            <canvas ref={canvasRef} width={720} height={720} aria-label={t.canvasAria} />
+            <canvas ref={canvasRef} className={isMirrored ? "mirrored" : ""} width={720} height={720} aria-label={t.canvasAria} />
             {cameraState === "idle" && (
               <div className="camera-empty">
                 <div className="face-orbit"><span>◉</span></div>
@@ -760,7 +766,7 @@ export default function Home() {
           <div className="studio-controls">
             <button className="icon-control" type="button" onClick={() => setPickerOpen(true)} aria-label={t.effectsAria}><span>◫</span>{t.effects}</button>
             <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live"} aria-label={t.captureAria}><span /></button>
-            <button className="icon-control" type="button" onClick={switchCamera} disabled={cameraState !== "live"} aria-label={t.flipAria}><span>↻</span>{t.flip}</button>
+            <button className="icon-control" type="button" onClick={() => setIsMirrored((value) => !value)} disabled={cameraState !== "live"} aria-pressed={isMirrored} aria-label={t.flipAria}><span>↔</span>{t.flip}</button>
           </div>
 
           {pickerOpen && (
