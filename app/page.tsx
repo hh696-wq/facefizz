@@ -74,7 +74,7 @@ const localeOptions: { id: Locale; label: string; lang: string }[] = [
 
 const baseCopy = {
   zh: {
-    home: "Fun Camera Studio 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
+    home: "FaceFizz.fun 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
     lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", browse: "浏览效果",
     note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
     loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "请在浏览器设置中允许相机访问，然后重试。", retry: "重新开启相机", effects: "效果", flip: "翻转",
@@ -86,7 +86,7 @@ const baseCopy = {
     retake: "重新拍", save: "保存照片 ↓", photoAlt: "使用效果拍摄的照片", customBackground: "选择自己的背景图片", backgroundLoading: "AI 正在识别人像…",
   },
   en: {
-    home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
+    home: "FaceFizz.fun home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
     lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", browse: "Browse effects",
     note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
     loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Allow camera access in your browser settings, then try again.", retry: "Try camera again", effects: "Effects", flip: "Flip",
@@ -705,8 +705,8 @@ export default function Home() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label={t.home}>
-          <span className="brand-mark">FC</span>
-          <span>FUN CAMERA</span>
+          <span className="brand-mark">FF</span>
+          <span>FACEFIZZ.FUN</span>
         </a>
         <div className="privacy-pill"><span />{t.privacy}</div>
         <div className="header-actions">
@@ -844,7 +844,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer><span>FUN CAMERA STUDIO</span><p>{t.footer}</p><span>© 2026</span></footer>
+      <footer><span>FACEFIZZ.FUN</span><p>{t.footer}</p><span>© 2026</span></footer>
 
       <input ref={backgroundInputRef} className="sr-only" type="file" accept="image/*" onChange={handleBackgroundUpload} aria-label={t.customBackground} />
 
@@ -857,7 +857,7 @@ export default function Home() {
             <div className="result-copy"><h2>{t.resultTitle}</h2><p>{currentCategoryName} - {effectName(current)} · {t.localOnly}</p></div>
             <div className="result-actions">
               <button type="button" onClick={() => setResult(null)}>{t.retake}</button>
-              <a href={result} download={`fun-camera-${activeEffect}.jpg`}>{t.save}</a>
+              <a href={result} download={`facefizz-${activeEffect}.jpg`}>{t.save}</a>
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
-const title = "Fun Camera Studio｜实时趣味相机";
+const title = "FaceFizz.fun｜实时趣味相机";
 const description = "打开摄像头，选择鬼脸、哈哈镜、像素与滤镜模板，实时预览、倒计时拍照并保存。画面默认只在浏览器本地处理。";
 
 export async function generateMetadata(): Promise<Metadata> {
