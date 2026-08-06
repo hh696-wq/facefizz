@@ -2,7 +2,8 @@
 
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 
-type EffectId = "clean" | "bighead" | "squish" | "wave" | "mirror" | "pixel" | "noir" | "neon";
+type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color";
+type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray";
 
 type Effect = {
   id: EffectId;
@@ -10,18 +11,73 @@ type Effect = {
   emoji: string;
   label: string;
   color: string;
+  category: CategoryId;
 };
 
-const effects: Effect[] = [
-  { id: "clean", name: "原相机", emoji: "✦", label: "自然", color: "#d8ff66" },
-  { id: "bighead", name: "宇宙大头", emoji: "🤯", label: "鬼脸", color: "#ff8fb3" },
-  { id: "squish", name: "窄脸怪", emoji: "😵", label: "鬼脸", color: "#a796ff" },
-  { id: "wave", name: "果冻脸", emoji: "〰", label: "动态", color: "#65e6ff" },
-  { id: "mirror", name: "对称星人", emoji: "◐", label: "镜像", color: "#ffbf5e" },
-  { id: "pixel", name: "像素玩家", emoji: "▦", label: "复古", color: "#69f0ae" },
-  { id: "noir", name: "黑白漫画", emoji: "◑", label: "滤镜", color: "#e8e8ec" },
-  { id: "neon", name: "霓虹夜游", emoji: "⚡", label: "滤镜", color: "#ff75ed" },
+const categories: { id: CategoryId; name: string; icon: string }[] = [
+  { id: "featured", name: "推荐", icon: "✦" },
+  { id: "warp", name: "鬼脸变形", icon: "◉" },
+  { id: "mirror", name: "镜像分身", icon: "◫" },
+  { id: "art", name: "艺术滤镜", icon: "✎" },
+  { id: "retro", name: "复古像素", icon: "▦" },
+  { id: "color", name: "色彩氛围", icon: "◒" },
 ];
+
+const effects: Effect[] = [
+  { id: "clean", name: "原相机", emoji: "✦", label: "自然", color: "#d8ff66", category: "featured" },
+  { id: "bighead", name: "宇宙大头", emoji: "🤯", label: "热门", color: "#ff8fb3", category: "warp" },
+  { id: "kaleido", name: "万花筒", emoji: "✣", label: "经典", color: "#a796ff", category: "mirror" },
+  { id: "comic", name: "波普漫画", emoji: "💥", label: "热门", color: "#ffd65e", category: "art" },
+
+  { id: "squish", name: "窄脸怪", emoji: "😵", label: "压缩", color: "#a796ff", category: "warp" },
+  { id: "wave", name: "果冻脸", emoji: "〰", label: "动态", color: "#65e6ff", category: "warp" },
+  { id: "stretch", name: "横向拉伸", emoji: "↔", label: "拉伸", color: "#ffbf5e", category: "warp" },
+  { id: "fisheye", name: "鱼眼泡泡", emoji: "◉", label: "膨胀", color: "#ff8fb3", category: "warp" },
+
+  { id: "mirror", name: "对称星人", emoji: "◐", label: "左右镜像", color: "#ffbf5e", category: "mirror" },
+  { id: "quad", name: "四格分身", emoji: "▦", label: "四画面", color: "#69f0ae", category: "mirror" },
+  { id: "flip", name: "上下颠倒", emoji: "↕", label: "翻转", color: "#65e6ff", category: "mirror" },
+  { id: "xray", name: "X 光片", emoji: "🩻", label: "反相", color: "#b7fff1", category: "mirror" },
+
+  { id: "noir", name: "黑白电影", emoji: "◑", label: "高反差", color: "#e8e8ec", category: "art" },
+  { id: "poster", name: "海报色块", emoji: "▰", label: "强色彩", color: "#ff7f71", category: "art" },
+  { id: "sketch", name: "铅笔速写", emoji: "✎", label: "素描", color: "#ddd6cc", category: "art" },
+  { id: "dream", name: "柔焦梦境", emoji: "☁", label: "柔光", color: "#c6b9ff", category: "art" },
+
+  { id: "pixel", name: "像素玩家", emoji: "▦", label: "8-bit", color: "#69f0ae", category: "retro" },
+  { id: "vhs", name: "录像带", emoji: "▤", label: "VHS", color: "#ff75ed", category: "retro" },
+  { id: "sepia", name: "旧日相纸", emoji: "◌", label: "棕褐", color: "#d4a56f", category: "retro" },
+  { id: "thermal", name: "热成像", emoji: "♨", label: "实验", color: "#ff705d", category: "retro" },
+
+  { id: "neon", name: "霓虹夜游", emoji: "⚡", label: "高饱和", color: "#ff75ed", category: "color" },
+  { id: "ice", name: "冰川蓝调", emoji: "❄", label: "冷色", color: "#72dcff", category: "color" },
+  { id: "sunset", name: "落日橘光", emoji: "☀", label: "暖色", color: "#ff9c61", category: "color" },
+  { id: "candy", name: "糖果宇宙", emoji: "✺", label: "甜酷", color: "#ff91d7", category: "color" },
+];
+
+const featuredEffectIds: EffectId[] = ["clean", "bighead", "kaleido", "comic"];
+
+function effectsForCategory(category: CategoryId) {
+  return category === "featured"
+    ? featuredEffectIds.map((id) => effects.find((effect) => effect.id === id)).filter((effect): effect is Effect => Boolean(effect))
+    : effects.filter((effect) => effect.category === category);
+}
+
+const effectFilters: Partial<Record<EffectId, string>> = {
+  noir: "grayscale(1) contrast(1.45) brightness(1.05)",
+  comic: "saturate(2.4) contrast(1.65) brightness(1.05)",
+  poster: "saturate(2.8) contrast(1.8)",
+  sketch: "grayscale(1) contrast(2.4) brightness(1.35)",
+  dream: "saturate(.78) contrast(.84) brightness(1.18) blur(1.2px)",
+  sepia: "sepia(.82) saturate(.85) contrast(1.06)",
+  thermal: "saturate(4) contrast(1.75) hue-rotate(118deg)",
+  neon: "saturate(2.2) contrast(1.22) hue-rotate(18deg)",
+  ice: "saturate(.9) contrast(1.12) hue-rotate(162deg)",
+  sunset: "sepia(.35) saturate(1.65) hue-rotate(338deg) contrast(1.08)",
+  candy: "saturate(2.3) hue-rotate(292deg) contrast(1.08)",
+  xray: "grayscale(1) invert(1) contrast(1.7) brightness(1.12)",
+  vhs: "saturate(1.45) contrast(1.18) hue-rotate(350deg)",
+};
 
 function drawCover(
   ctx: CanvasRenderingContext2D,
@@ -61,11 +117,7 @@ function renderEffect(
 ) {
   ctx.save();
   ctx.clearRect(0, 0, width, height);
-  ctx.filter = effect === "noir"
-    ? "grayscale(1) contrast(1.35) brightness(1.05)"
-    : effect === "neon"
-      ? "saturate(2.2) contrast(1.22) hue-rotate(18deg)"
-      : "none";
+  ctx.filter = effectFilters[effect] ?? "none";
 
   if (effect === "wave") {
     const sliceHeight = 8;
@@ -80,18 +132,45 @@ function renderEffect(
         ctx.drawImage(buffer, 0, y, width, sliceHeight, offset, y, width, sliceHeight);
       }
     }
-  } else if (effect === "mirror") {
+  } else if (effect === "mirror" || effect === "kaleido") {
     const buffer = document.createElement("canvas");
     buffer.width = width;
     buffer.height = height;
     const bufferContext = buffer.getContext("2d");
     if (bufferContext) {
       drawCover(bufferContext, source, sourceWidth, sourceHeight, width, height);
-      ctx.drawImage(buffer, 0, 0, width / 2, height, 0, 0, width / 2, height);
-      ctx.translate(width, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(buffer, 0, 0, width / 2, height, 0, 0, width / 2, height);
+      if (effect === "mirror") {
+        ctx.drawImage(buffer, 0, 0, width / 2, height, 0, 0, width / 2, height);
+        ctx.translate(width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(buffer, 0, 0, width / 2, height, 0, 0, width / 2, height);
+      } else {
+        const halfW = width / 2;
+        const halfH = height / 2;
+        for (let row = 0; row < 2; row += 1) {
+          for (let col = 0; col < 2; col += 1) {
+            ctx.save();
+            ctx.translate(col ? width : 0, row ? height : 0);
+            ctx.scale(col ? -1 : 1, row ? -1 : 1);
+            ctx.drawImage(buffer, width * .18, height * .18, width * .64, height * .64, 0, 0, halfW, halfH);
+            ctx.restore();
+          }
+        }
+      }
     }
+  } else if (effect === "quad") {
+    const buffer = document.createElement("canvas");
+    buffer.width = width;
+    buffer.height = height;
+    const bufferContext = buffer.getContext("2d");
+    if (bufferContext) {
+      drawCover(bufferContext, source, sourceWidth, sourceHeight, width, height);
+      for (let row = 0; row < 2; row += 1) for (let col = 0; col < 2; col += 1) ctx.drawImage(buffer, 0, 0, width, height, col * width / 2, row * height / 2, width / 2, height / 2);
+    }
+  } else if (effect === "flip") {
+    ctx.translate(0, height);
+    ctx.scale(1, -1);
+    drawCover(ctx, source, sourceWidth, sourceHeight, width, height);
   } else if (effect === "pixel") {
     const small = document.createElement("canvas");
     small.width = 54;
@@ -124,6 +203,23 @@ function renderEffect(
       ctx.fillStyle = "#121018";
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(snapshot, 0, 0, width, height, width * 0.17, 0, width * 0.66, height);
+    } else if (effect === "stretch") {
+      const snapshot = document.createElement("canvas");
+      snapshot.width = width;
+      snapshot.height = height;
+      snapshot.getContext("2d")?.drawImage(ctx.canvas, 0, 0);
+      ctx.drawImage(snapshot, width * .2, 0, width * .6, height, 0, 0, width, height);
+    } else if (effect === "fisheye") {
+      const snapshot = document.createElement("canvas");
+      snapshot.width = width;
+      snapshot.height = height;
+      snapshot.getContext("2d")?.drawImage(ctx.canvas, 0, 0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(width / 2, height / 2, width * .43, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(snapshot, width * .2, height * .2, width * .6, height * .6, width * .04, height * .04, width * .92, height * .92);
+      ctx.restore();
     }
   }
 
@@ -133,6 +229,19 @@ function renderEffect(
     gradient.addColorStop(0.5, "rgba(255, 54, 172, .08)");
     gradient.addColorStop(1, "rgba(183, 255, 71, .16)");
     ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+  if (effect === "vhs") {
+    ctx.globalAlpha = .12;
+    ctx.fillStyle = "#fff";
+    for (let y = 0; y < height; y += 7) ctx.fillRect(0, y, width, 1);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(255, 50, 120, .08)";
+    ctx.fillRect(Math.sin(tick / 180) * 8, 0, width, height);
+  }
+  if (effect === "comic" || effect === "poster") {
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = effect === "comic" ? "rgba(255, 225, 50, .08)" : "rgba(255, 70, 90, .08)";
     ctx.fillRect(0, 0, width, height);
   }
   ctx.restore();
@@ -147,6 +256,7 @@ export default function Home() {
   const imageRef = useRef<HTMLImageElement | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
   const [activeEffect, setActiveEffect] = useState<EffectId>("bighead");
+  const [activeCategory, setActiveCategory] = useState<CategoryId>("featured");
   const [cameraState, setCameraState] = useState<"idle" | "loading" | "live" | "denied" | "upload">("idle");
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -265,6 +375,13 @@ export default function Home() {
   };
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
+  const displayedEffects = effectsForCategory(activeCategory);
+
+  const chooseCategory = (category: CategoryId) => {
+    setActiveCategory(category);
+    const first = effectsForCategory(category)[0];
+    if (first) setActiveEffect(first.id);
+  };
 
   return (
     <main className="app-shell">
@@ -333,10 +450,25 @@ export default function Home() {
       <section className="effects-section" aria-labelledby="effects-title">
         <div className="section-heading">
           <div><p className="eyebrow">CHOOSE YOUR CHAOS</p><h2 id="effects-title">今天想变成谁？</h2></div>
-          <p>效果实时发生。放心试，照片只在你按下快门时生成。</p>
+          <p>从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。</p>
         </div>
+        <div className="category-tabs" role="tablist" aria-label="效果分类">
+          {categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === category.id}
+              className={activeCategory === category.id ? "active" : ""}
+              onClick={() => chooseCategory(category.id)}
+            >
+              <span>{category.icon}</span>{category.name}<small>{effectsForCategory(category.id).length}</small>
+            </button>
+          ))}
+        </div>
+        <div className="category-summary"><span>{categories.find((category) => category.id === activeCategory)?.name}</span><p>{displayedEffects.length} 个实时效果</p></div>
         <div className="effect-grid">
-          {effects.map((effect, index) => (
+          {displayedEffects.map((effect, index) => (
             <button
               key={effect.id}
               type="button"

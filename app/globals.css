@@ -80,6 +80,17 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 44px; }
 .section-heading h2 { margin: 0; font-size: clamp(40px, 5vw, 66px); letter-spacing: -.05em; }
 .section-heading > p { max-width: 390px; margin: 0 0 6px; color: #aaa4b1; line-height: 1.7; }
+.category-tabs { display: flex; gap: 8px; padding: 7px; margin-bottom: 34px; width: fit-content; max-width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 99px; background: #29252f; }
+.category-tabs button { min-height: 42px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; background: transparent; color: #aaa4b1; cursor: pointer; white-space: nowrap; font-size: 13px; transition: .2s ease; }
+.category-tabs button > span { color: #7e7588; font-size: 14px; }
+.category-tabs button small { min-width: 20px; height: 20px; display: grid; place-items: center; background: rgba(255,255,255,.07); border-radius: 50%; color: #817b85; font: 500 9px/1 var(--font-mono); }
+.category-tabs button:hover { color: white; }
+.category-tabs button.active { background: #f1ede5; color: #1c1921; }
+.category-tabs button.active > span { color: var(--purple); }
+.category-tabs button.active small { background: #ded8e6; color: #4c4651; }
+.category-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: #8d8792; font: 500 10px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.category-summary span { color: #d8d2dd; }
+.category-summary p { margin: 0; }
 .effect-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .effect-card { position: relative; min-height: 230px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; border: 1px solid rgba(255,255,255,.1); background: #2a2630; color: white; border-radius: 18px; overflow: hidden; cursor: pointer; text-align: left; transition: .25s ease; }
 .effect-card::before { content: ""; position: absolute; width: 150px; height: 150px; left: 50%; top: 43%; transform: translate(-50%,-50%) rotate(-8deg); border: 1px solid color-mix(in srgb, var(--card-color) 56%, transparent); border-radius: 48% 41% 51% 36%; background: color-mix(in srgb, var(--card-color) 10%, transparent); transition: .25s ease; }
@@ -148,6 +159,9 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
   .effects-section { padding: 76px 16px; }
   .section-heading { align-items: flex-start; flex-direction: column; }
   .section-heading > p { font-size: 14px; }
+  .category-tabs { width: calc(100vw - 32px); overflow-x: auto; justify-content: flex-start; border-radius: 16px; scrollbar-width: none; }
+  .category-tabs::-webkit-scrollbar { display: none; }
+  .category-tabs button { padding: 0 13px; }
   .effect-grid { gap: 8px; }
   .effect-card { min-height: 185px; padding: 16px; }
   .effect-emoji { font-size: 44px; }
