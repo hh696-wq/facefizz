@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type CategoryId = "featured" | "warp" | "mirror" | "art" | "retro" | "color";
 type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "mirror" | "quad" | "kaleido" | "flip" | "pixel" | "vhs" | "sepia" | "thermal" | "noir" | "comic" | "poster" | "sketch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray";
@@ -42,9 +42,9 @@ const effectEnglish: Record<EffectId, { name: string; label: string }> = {
 const copy = {
   zh: {
     home: "Fun Camera Studio 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
-    lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", upload: "上传一张照片",
+    lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", browse: "浏览效果",
     note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
-    loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "可以检查浏览器权限，或先上传照片体验。", effects: "效果", flip: "翻转",
+    loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "请在浏览器设置中允许相机访问，然后重试。", retry: "重新开启相机", effects: "效果", flip: "翻转",
     effectsAria: "选择指定效果", pickerTitle: "选择一个效果", pickerHint: "分类浏览并点击使用", surprise: "随机来一个", closePicker: "关闭效果选择器", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
     effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。",
     categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
@@ -54,9 +54,9 @@ const copy = {
   },
   en: {
     home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
-    lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", upload: "Upload a photo",
+    lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", browse: "Browse effects",
     note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
-    loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Check browser permissions, or upload a photo instead.", effects: "Effects", flip: "Flip",
+    loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Allow camera access in your browser settings, then try again.", retry: "Try camera again", effects: "Effects", flip: "Flip",
     effectsAria: "Choose a specific effect", pickerTitle: "Choose an effect", pickerHint: "Browse a category and tap to apply", surprise: "Surprise me", closePicker: "Close effect picker", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
     effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to art and color filters. Everything happens live; a photo exists only when you press the shutter.",
     categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
@@ -293,15 +293,13 @@ function renderEffect(
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const uploadRef = useRef<HTMLInputElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number | null>(null);
-  const imageRef = useRef<HTMLImageElement | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
   const [locale, setLocale] = useState<Locale>("zh");
   const [activeEffect, setActiveEffect] = useState<EffectId>("bighead");
   const [activeCategory, setActiveCategory] = useState<CategoryId>("featured");
-  const [cameraState, setCameraState] = useState<"idle" | "loading" | "live" | "denied" | "upload">("idle");
+  const [cameraState, setCameraState] = useState<"idle" | "loading" | "live" | "denied">("idle");
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [countdown, setCountdown] = useState<number | null>(null);
   const [result, setResult] = useState<string | null>(null);
@@ -324,19 +322,17 @@ export default function Home() {
     if (!ctx) return;
 
     const video = videoRef.current;
-    const image = imageRef.current;
-    const source = cameraState === "upload" ? image : video;
-    const sourceWidth = cameraState === "upload" ? image?.naturalWidth : video?.videoWidth;
-    const sourceHeight = cameraState === "upload" ? image?.naturalHeight : video?.videoHeight;
+    const source = video;
+    const sourceWidth = video?.videoWidth;
+    const sourceHeight = video?.videoHeight;
 
     if (source && sourceWidth && sourceHeight) {
       renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick);
     }
 
-  }, [cameraState]);
+  }, []);
 
   useEffect(() => {
-    if (cameraState === "upload") drawFrame(performance.now());
     if (cameraState === "live") {
       const loop = (tick: number) => {
         drawFrame(tick);
@@ -360,7 +356,6 @@ export default function Home() {
   const startCamera = async (mode = facingMode) => {
     setCameraState("loading");
     setResult(null);
-    imageRef.current = null;
     stopCamera();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -385,7 +380,7 @@ export default function Home() {
   };
 
   const capture = () => {
-    if (cameraState !== "live" && cameraState !== "upload") return;
+    if (cameraState !== "live") return;
     setCountdown(3);
     let remaining = 3;
     const timer = window.setInterval(() => {
@@ -412,19 +407,6 @@ export default function Home() {
     const nextEffect = effects.find((effect) => effect.id === next);
     if (nextEffect) setActiveCategory(nextEffect.category);
     setPickerOpen(false);
-  };
-
-  const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    stopCamera();
-    const image = new Image();
-    image.onload = () => {
-      imageRef.current = image;
-      setCameraState("upload");
-      setResult(null);
-    };
-    image.src = URL.createObjectURL(file);
   };
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
@@ -479,14 +461,14 @@ export default function Home() {
             <button className="primary-cta" type="button" onClick={() => startCamera()}>
               <span>{t.start}</span><b>↗</b>
             </button>
-            <button className="secondary-cta" type="button" onClick={() => uploadRef.current?.click()}>{t.upload}</button>
+            <button className="secondary-cta" type="button" onClick={() => document.getElementById("effects")?.scrollIntoView({ behavior: "smooth" })}>{t.browse}</button>
           </div>
           <div className="tiny-note"><span>✦</span> {t.note}</div>
         </div>
 
         <div className="studio-card">
           <div className="studio-meta">
-            <div><span className="live-dot" />{cameraState === "live" ? "LIVE" : cameraState === "upload" ? "PHOTO" : "READY"}</div>
+            <div><span className="live-dot" />{cameraState === "live" ? "LIVE" : "READY"}</div>
             <span>01 / FUN MODE</span>
           </div>
 
@@ -507,17 +489,17 @@ export default function Home() {
                 <div className="face-orbit"><span>×</span></div>
                 <strong>{t.deniedTitle}</strong>
                 <p>{t.deniedText}</p>
-                <button type="button" onClick={() => uploadRef.current?.click()}>{t.upload}</button>
+                <button type="button" onClick={() => startCamera()}>{t.retry}</button>
               </div>
             )}
             {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
             {flash && <div className="flash" />}
-            {(cameraState === "live" || cameraState === "upload") && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
+            {cameraState === "live" && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
           </div>
 
           <div className="studio-controls">
             <button className="icon-control" type="button" onClick={() => setPickerOpen(true)} aria-label={t.effectsAria}><span>◫</span>{t.effects}</button>
-            <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live" && cameraState !== "upload"} aria-label={t.captureAria}><span /></button>
+            <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live"} aria-label={t.captureAria}><span /></button>
             <button className="icon-control" type="button" onClick={switchCamera} disabled={cameraState !== "live"} aria-label={t.flipAria}><span>↻</span>{t.flip}</button>
           </div>
 
@@ -549,7 +531,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="effects-section" aria-labelledby="effects-title">
+      <section className="effects-section" id="effects" aria-labelledby="effects-title">
         <div className="section-heading">
           <div><p className="eyebrow">CHOOSE YOUR CHAOS</p><h2 id="effects-title">{t.effectsTitle}</h2></div>
           <p>{t.effectsText}</p>
@@ -597,8 +579,6 @@ export default function Home() {
       </section>
 
       <footer><span>FUN CAMERA STUDIO</span><p>{t.footer}</p><span>© 2026</span></footer>
-
-      <input ref={uploadRef} className="sr-only" type="file" accept="image/*" onChange={handleUpload} />
 
       {result && (
         <div className="result-modal" role="dialog" aria-modal="true" aria-label={t.resultAria}>
