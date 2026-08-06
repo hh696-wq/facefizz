@@ -375,6 +375,7 @@ export default function Home() {
   };
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
+  const currentCategoryName = categories.find((category) => category.id === current.category)?.name ?? "推荐";
   const displayedEffects = effectsForCategory(activeCategory);
 
   const chooseCategory = (category: CategoryId) => {
@@ -436,7 +437,7 @@ export default function Home() {
             )}
             {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
             {flash && <div className="flash" />}
-            {(cameraState === "live" || cameraState === "upload") && <div className="effect-tag"><span style={{ background: current.color }} />{current.name}</div>}
+            {(cameraState === "live" || cameraState === "upload") && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {current.name}</div>}
           </div>
 
           <div className="studio-controls">
@@ -504,7 +505,7 @@ export default function Home() {
             <div className="result-top"><span>LOOK AT YOU!</span><button type="button" onClick={() => setResult(null)} aria-label="关闭结果">×</button></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={result} alt={`使用${current.name}效果拍摄的照片`} />
-            <div className="result-copy"><h2>这一张，有点意思。</h2><p>{current.name} · 图片只生成在当前设备</p></div>
+            <div className="result-copy"><h2>这一张，有点意思。</h2><p>{currentCategoryName} - {current.name} · 图片只生成在当前设备</p></div>
             <div className="result-actions">
               <button type="button" onClick={() => setResult(null)}>重新拍</button>
               <a href={result} download={`fun-camera-${activeEffect}.jpg`}>保存照片 ↓</a>
