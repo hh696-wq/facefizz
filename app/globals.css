@@ -47,7 +47,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .tiny-note { display: flex; gap: 9px; align-items: center; margin-top: 20px; color: #76707b; font-size: 12px; }
 .tiny-note span { color: var(--purple); }
 
-.studio-card { width: min(100%, 620px); justify-self: end; padding: 14px; background: #17151d; border-radius: 32px; box-shadow: 0 36px 80px rgba(37,25,70,.2); transform: rotate(1.2deg); }
+.studio-card { position: relative; width: min(100%, 620px); justify-self: end; padding: 14px; background: #17151d; border-radius: 32px; box-shadow: 0 36px 80px rgba(37,25,70,.2); transform: rotate(1.2deg); }
 .studio-meta { height: 44px; padding: 0 9px; display: flex; justify-content: space-between; align-items: center; color: #aaa4b1; font: 500 10px/1 var(--font-mono); letter-spacing: .13em; }
 .studio-meta > div { display: flex; align-items: center; gap: 8px; }
 .live-dot { width: 7px; height: 7px; background: #ff5a66; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255,90,102,.12); }
@@ -78,6 +78,24 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .shutter span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--lime); }
 .shutter:hover:not(:disabled) { transform: scale(1.06); }
 .shutter:disabled { opacity: .25; cursor: default; }
+.effect-picker { position: absolute; inset: 14px; z-index: 20; padding: 22px; display: flex; flex-direction: column; background: rgba(31,28,36,.97); color: white; border: 1px solid rgba(255,255,255,.1); border-radius: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.4); backdrop-filter: blur(18px); animation: picker-in .22s ease both; }
+.picker-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.picker-header > div { display: flex; flex-direction: column; gap: 6px; }
+.picker-header strong { font-size: 21px; }
+.picker-header span { color: #9f98a5; font-size: 12px; }
+.picker-header > button { flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; background: #302b36; color: white; cursor: pointer; font-size: 20px; }
+.picker-categories { display: flex; gap: 7px; margin: 20px 0 16px; padding-bottom: 4px; overflow-x: auto; scrollbar-width: none; }
+.picker-categories::-webkit-scrollbar { display: none; }
+.picker-categories button { flex: 0 0 auto; min-height: 34px; padding: 0 13px; border: 1px solid rgba(255,255,255,.1); border-radius: 99px; background: transparent; color: #aaa4b1; cursor: pointer; font-size: 11px; }
+.picker-categories button.active { border-color: var(--lime); background: var(--lime); color: #17151d; }
+.picker-effects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow-y: auto; }
+.picker-effects > button { min-height: 88px; padding: 10px 12px; display: grid; grid-template-columns: 48px 1fr; grid-template-rows: 1fr 1fr; align-items: center; column-gap: 11px; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; background: #2a2630; color: white; text-align: left; cursor: pointer; }
+.picker-effects > button > span { grid-row: 1 / 3; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--picker-color); background: color-mix(in srgb, var(--picker-color) 12%, transparent); border-radius: 44% 52% 42% 48%; font-size: 23px; }
+.picker-effects > button strong { align-self: end; font-size: 13px; }
+.picker-effects > button small { align-self: start; margin-top: 4px; color: #8f8994; font-size: 10px; }
+.picker-effects > button:hover, .picker-effects > button.active { border-color: var(--lime); background: #312d38; }
+.surprise-button { min-height: 44px; margin-top: 14px; border: 0; border-radius: 99px; background: #6d53ff; color: white; cursor: pointer; font-weight: 650; }
+.surprise-button span { margin-right: 8px; }
 
 .effects-section { padding: 100px max(5vw, 30px) 112px; background: #201d26; color: #f7f3fa; }
 .effects-section > * { max-width: 1320px; margin-left: auto; margin-right: auto; }
@@ -136,6 +154,7 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
 @keyframes count { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes flash { to { opacity: 0; } }
 @keyframes pop { from { transform: translateY(28px) scale(.94); opacity: 0; } }
+@keyframes picker-in { from { transform: translateY(16px); opacity: 0; } }
 
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; padding-top: 70px; }
@@ -159,6 +178,9 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
   .hero-actions { flex-direction: column; align-items: stretch; }
   .primary-cta { justify-content: space-between; }
   .studio-card { width: 100%; padding: 9px; border-radius: 24px; }
+  .effect-picker { inset: 9px; padding: 17px; border-radius: 17px; }
+  .picker-effects > button { min-height: 78px; padding: 8px; grid-template-columns: 42px 1fr; }
+  .picker-effects > button > span { width: 42px; height: 42px; font-size: 20px; }
   .camera-stage { border-radius: 17px; }
   .studio-controls { height: 78px; }
   .shutter { width: 58px; height: 58px; }

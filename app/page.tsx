@@ -44,8 +44,8 @@ const copy = {
     home: "Fun Camera Studio 首页", privacy: "画面仅在本机处理", howLink: "怎么玩？", headlineA: "认真生活，", headlineB: "偶尔变形。",
     lede: "打开摄像头，挑一个奇怪模板。三秒以后，你可能会认识一个全新的自己。", start: "开启相机", upload: "上传一张照片",
     note: "无需注册 · 不上传原图 · 免费玩", readyTitle: "准备好变形了吗？", readyText: "点击下方按钮开启摄像头", allow: "允许相机访问",
-    loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "可以检查浏览器权限，或先上传照片体验。", random: "随机", flip: "翻转",
-    randomAria: "随机选择效果", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
+    loading: "正在唤醒镜头…", deniedTitle: "没有拿到相机权限", deniedText: "可以检查浏览器权限，或先上传照片体验。", effects: "效果", flip: "翻转",
+    effectsAria: "选择指定效果", pickerTitle: "选择一个效果", pickerHint: "分类浏览并点击使用", surprise: "随机来一个", closePicker: "关闭效果选择器", flipAria: "切换前后摄像头", captureAria: "倒计时拍照", canvasAria: "趣味相机实时预览",
     effectsTitle: "今天想变成谁？", effectsText: "从经典变形、镜像分身到艺术与色彩滤镜。效果实时发生，照片只在按下快门时生成。",
     categoriesAria: "效果分类", liveEffects: "个实时效果", step1: "开镜头", step1Text: "授权只用于当前页面。关闭页面，相机随即停止。",
     step2: "挑一个怪样子", step2Text: "大头、果冻、像素或霓虹，实时预览，不满意就继续换。", step3: "留下这一秒", step3Text: "倒计时拍照，下载到设备。你决定它要不要被分享。",
@@ -56,8 +56,8 @@ const copy = {
     home: "Fun Camera Studio home", privacy: "Processed only on this device", howLink: "How it works", headlineA: "Take life seriously.", headlineB: "Not your face.",
     lede: "Open the camera, pick something strange, and meet a completely different version of yourself in three seconds.", start: "Open camera", upload: "Upload a photo",
     note: "No account · No original upload · Free to play", readyTitle: "Ready to get weird?", readyText: "Tap below to enable your camera", allow: "Allow camera",
-    loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Check browser permissions, or upload a photo instead.", random: "Random", flip: "Flip",
-    randomAria: "Choose a random effect", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
+    loading: "Waking up the camera…", deniedTitle: "Camera access unavailable", deniedText: "Check browser permissions, or upload a photo instead.", effects: "Effects", flip: "Flip",
+    effectsAria: "Choose a specific effect", pickerTitle: "Choose an effect", pickerHint: "Browse a category and tap to apply", surprise: "Surprise me", closePicker: "Close effect picker", flipAria: "Switch front or rear camera", captureAria: "Take a timed photo", canvasAria: "Live funny camera preview",
     effectsTitle: "Who are you today?", effectsText: "From classic warps and mirror clones to art and color filters. Everything happens live; a photo exists only when you press the shutter.",
     categoriesAria: "Effect categories", liveEffects: "live effects", step1: "Open the camera", step1Text: "Permission is used only on this page. Close it and the camera stops.",
     step2: "Pick something weird", step2Text: "Big head, jelly, pixel or neon—preview it live and keep switching.", step3: "Keep the moment", step3Text: "Take a timed photo and save it. You decide whether it gets shared.",
@@ -306,6 +306,7 @@ export default function Home() {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const [flash, setFlash] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("fun-camera-locale");
@@ -408,6 +409,9 @@ export default function Home() {
     let next = playful[Math.floor(Math.random() * playful.length)].id;
     if (next === activeEffect && playful.length > 1) next = playful[(playful.findIndex((effect) => effect.id === next) + 1) % playful.length].id;
     setActiveEffect(next);
+    const nextEffect = effects.find((effect) => effect.id === next);
+    if (nextEffect) setActiveCategory(nextEffect.category);
+    setPickerOpen(false);
   };
 
   const handleUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -441,6 +445,12 @@ export default function Home() {
     setActiveCategory(category);
     const first = effectsForCategory(category)[0];
     if (first) setActiveEffect(first.id);
+  };
+
+  const chooseEffect = (effect: Effect) => {
+    setActiveEffect(effect.id);
+    setActiveCategory(effect.category);
+    setPickerOpen(false);
   };
 
   return (
@@ -506,10 +516,36 @@ export default function Home() {
           </div>
 
           <div className="studio-controls">
-            <button className="icon-control" type="button" onClick={randomize} aria-label={t.randomAria}><span>✣</span>{t.random}</button>
+            <button className="icon-control" type="button" onClick={() => setPickerOpen(true)} aria-label={t.effectsAria}><span>◫</span>{t.effects}</button>
             <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live" && cameraState !== "upload"} aria-label={t.captureAria}><span /></button>
             <button className="icon-control" type="button" onClick={switchCamera} disabled={cameraState !== "live"} aria-label={t.flipAria}><span>↻</span>{t.flip}</button>
           </div>
+
+          {pickerOpen && (
+            <div className="effect-picker" role="dialog" aria-modal="true" aria-label={t.pickerTitle}>
+              <div className="picker-header">
+                <div><strong>{t.pickerTitle}</strong><span>{t.pickerHint}</span></div>
+                <button type="button" onClick={() => setPickerOpen(false)} aria-label={t.closePicker}>×</button>
+              </div>
+              <div className="picker-categories" role="tablist" aria-label={t.categoriesAria}>
+                {categories.map((category) => (
+                  <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>
+                    {categoryName(category.id)}
+                  </button>
+                ))}
+              </div>
+              <div className="picker-effects">
+                {effectsForCategory(activeCategory).map((effect) => (
+                  <button key={effect.id} type="button" className={activeEffect === effect.id ? "active" : ""} onClick={() => chooseEffect(effect)}>
+                    <span style={{ "--picker-color": effect.color } as React.CSSProperties}>{effect.emoji}</span>
+                    <strong>{effectName(effect)}</strong>
+                    <small>{effectLabel(effect)}</small>
+                  </button>
+                ))}
+              </div>
+              <button className="surprise-button" type="button" onClick={randomize}><span>✣</span>{t.surprise}</button>
+            </div>
+          )}
         </div>
       </section>
 
