@@ -99,8 +99,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .how-grid span { font: 600 11px/1 var(--font-mono); color: var(--purple); }
 .how-grid h3 { margin: 68px 0 14px; font-size: 27px; }
 .how-grid p { max-width: 300px; color: #6e6873; line-height: 1.7; }
-footer { min-height: 110px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; background: var(--lime); font: 600 11px/1 var(--font-mono); letter-spacing: .09em; }
-footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; }
+footer { min-height: 110px; padding: 0 5vw; display: flex; align-items: center; justify-content: space-between; background: #27232d; color: #f1ede5; border-top: 1px solid rgba(255,255,255,.08); font: 600 11px/1 var(--font-mono); letter-spacing: .09em; }
+footer > span:first-child { color: #c7bfff; }
+footer > span:last-child { color: #8f8994; }
+footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; color: #b8b1bc; }
 
 .result-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; background: rgba(17,14,22,.78); backdrop-filter: blur(16px); }
 .result-panel { width: min(94vw, 590px); padding: 14px; background: #f6f2e9; border-radius: 28px; box-shadow: 0 40px 100px rgba(0,0,0,.35); animation: pop .35s cubic-bezier(.2,.9,.3,1.2) both; }
