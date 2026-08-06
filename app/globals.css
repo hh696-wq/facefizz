@@ -105,8 +105,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 44px; }
 .section-heading h2 { margin: 0; font-size: clamp(40px, 5vw, 66px); letter-spacing: -.05em; }
 .section-heading > p { max-width: 390px; margin: 0 0 6px; color: #aaa4b1; line-height: 1.7; }
-.category-tabs { display: flex; gap: 8px; padding: 7px; margin-bottom: 34px; width: fit-content; max-width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 99px; background: #29252f; }
-.category-tabs button { min-height: 42px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; background: transparent; color: #aaa4b1; cursor: pointer; white-space: nowrap; font-size: 13px; transition: .2s ease; }
+.category-tabs { display: flex; gap: 8px; padding: 7px; margin-bottom: 34px; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border: 1px solid rgba(255,255,255,.1); border-radius: 99px; background: #29252f; }
+.category-tabs::-webkit-scrollbar { display: none; }
+.category-tabs button { flex: 0 0 auto; min-height: 42px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 99px; background: transparent; color: #aaa4b1; cursor: pointer; white-space: nowrap; font-size: 13px; transition: .2s ease; }
 .category-tabs button > span { color: #7e7588; font-size: 14px; }
 .category-tabs button small { min-width: 20px; height: 20px; display: grid; place-items: center; background: rgba(255,255,255,.07); border-radius: 50%; color: #817b85; font: 500 9px/1 var(--font-mono); }
 .category-tabs button:hover { color: white; }
