@@ -23,7 +23,7 @@ const categories: { id: CategoryId; name: string; icon: string }[] = [
   { id: "art", name: "艺术滤镜", icon: "✎" },
   { id: "retro", name: "复古像素", icon: "▦" },
   { id: "color", name: "色彩氛围", icon: "◒" },
-  { id: "festival", name: "节日装扮", icon: "🎉" },
+  { id: "festival", name: "节日装扮", icon: "✺" },
   { id: "background", name: "背景场景", icon: "▣" },
 ];
 
