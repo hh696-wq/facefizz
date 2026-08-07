@@ -1,0 +1,13 @@
+{
+  "name": "FaceFizz.fun — Funny Camera",
+  "short_name": "FaceFizz",
+  "description": "Free online funny camera with 60 live effects, festival themes and AI backgrounds.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f1e9",
+  "theme_color": "#17151d",
+  "icons": [
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

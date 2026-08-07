@@ -1,0 +1,30 @@
+# FaceFizz.fun
+
+> FaceFizz is a free, privacy-first online funny camera with 60 real-time face effects, stickers, frames, festival themes, artistic filters, and AI background replacement. Camera frames and photos are processed locally in the user's browser.
+
+FaceFizz works directly in a modern browser. No account is required. Users can open their camera, choose a specific effect, preview it live, take a countdown photo, and save the result to their device.
+
+## Main Experience
+
+- [FaceFizz online funny camera](https://facefizz.fun/): Open the camera and try all real-time effects.
+
+## Effect Categories
+
+- Face Warp: big head, tiny head, jelly face, fisheye, stretch, and other distortions.
+- Mirror and Clone: symmetry, kaleidoscope, triple clone, four clones, and flips.
+- Stickers: cat ears, bunny ears, crowns, glasses, mustaches, angel, and devil looks.
+- Fun Frames: magazine cover, wanted poster, film strip, heart, and star frames.
+- Art and Retro: comic, sketch, noir, pixel, VHS, thermal, Game Boy, and CRT styles.
+- Festivals: Lunar New Year, Valentine's Day, Christmas, Halloween, birthdays, Moon Festival, and Songkran.
+- Backgrounds: AI person segmentation with beach, space, city, sakura, forest, café, snow, or a custom local image.
+
+## Privacy and Languages
+
+- Camera video is processed on the user's device and is not uploaded by default.
+- Generated photos remain local unless the user chooses to share them.
+- Interface languages: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Thai, and Malay.
+
+## More Detail
+
+- [Complete product information for language models](https://facefizz.fun/llms-full.txt): Expanded features, privacy model, usage, and terminology.
+

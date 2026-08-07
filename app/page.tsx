@@ -108,6 +108,16 @@ const copy = {
   ms: { ...baseCopy.en, home: "Laman utama Fun Camera Studio", privacy: "Diproses pada peranti sahaja", howLink: "Cara bermain", headlineA: "Hidup dengan serius.", headlineB: "Wajah biar ceria.", lede: "Buka kamera, pilih kesan yang pelik dan temui versi baharu diri anda dalam tiga saat.", start: "Buka kamera", browse: "Lihat kesan", note: "Tanpa akaun · Tiada muat naik asal · Percuma", readyTitle: "Sedia untuk berubah?", readyText: "Tekan butang di bawah untuk mengaktifkan kamera", allow: "Benarkan kamera", loading: "Menghidupkan kamera…", deniedTitle: "Kamera tidak tersedia", deniedText: "Benarkan akses kamera dalam tetapan pelayar, kemudian cuba lagi.", retry: "Cuba kamera lagi", effects: "Kesan", flip: "Tukar", pickerTitle: "Pilih kesan", pickerHint: "Lihat kategori dan tekan untuk guna", surprise: "Pilih secara rawak", effectsTitle: "Siapa anda hari ini?", effectsText: "Daripada ubah bentuk dan cermin hingga tema perayaan dan latar sendiri—semuanya secara langsung.", liveEffects: "kesan langsung", step1: "Buka kamera", step1Text: "Kebenaran hanya digunakan pada halaman ini.", step2: "Pilih gaya", step2Text: "Pratonton langsung dan tukar sesuka hati.", step3: "Simpan detik ini", step3Text: "Ambil foto kira detik dan simpan pada peranti.", footer: "Wajah anda. Peranti anda. Keseronokan anda.", resultTitle: "Foto ini memang menarik.", localOnly: "Dihasilkan pada peranti ini sahaja", retake: "Ambil semula", save: "Simpan foto ↓", customBackground: "Pilih imej latar anda", backgroundLoading: "AI sedang mengesan anda…" },
 } as const;
 
+const discoveryCopy: Record<Locale, { eyebrow: string; title: string; intro: string; items: { title: string; text: string }[]; faqTitle: string; faqs: { q: string; a: string }[] }> = {
+  zh: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是滤镜，是一间随时打开的趣味照相馆", intro: "FaceFizz 提供 60 种实时自拍特效，从鬼脸变形、贴纸和趣味相框，到节日装扮与 AI 背景替换。无需下载 App，也无需注册账号。", items: [{ title: "60 种实时玩法", text: "大头、果冻脸、镜像分身、漫画、像素、猫耳、杂志封面与更多效果，选择后立即预览。" }, { title: "节日与背景", text: "新年、情人节、圣诞节、生日和宋干节主题，以及海滩、太空、都市和自定义背景。" }, { title: "隐私优先", text: "摄像头画面和人像分割默认在浏览器本地处理，只有按下快门时才生成照片。" }], faqTitle: "常见问题", faqs: [{ q: "FaceFizz 免费吗？", a: "是。FaceFizz 无需注册、无需安装，可以免费使用全部相机效果。" }, { q: "照片会上传到服务器吗？", a: "默认不会。实时画面和生成的照片在你的浏览器与设备上处理。" }, { q: "手机可以使用吗？", a: "可以。FaceFizz 支持现代手机、平板和电脑浏览器，需要允许当前页面访问摄像头。" }] },
+  "zh-Hant": { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是濾鏡，是一間隨時打開的趣味照相館", intro: "FaceFizz 提供 60 種即時自拍特效，無需下載 App，也無需註冊帳號。", items: [{ title: "60 種即時玩法", text: "鬼臉、鏡像、貼紙、相框、藝術濾鏡與更多效果。" }, { title: "節日與背景", text: "多種節日主題、場景背景和自訂背景。" }, { title: "隱私優先", text: "相機畫面預設只在瀏覽器本機處理。" }], faqTitle: "常見問題", faqs: [{ q: "FaceFizz 免費嗎？", a: "是，無需註冊或安裝。" }, { q: "照片會上傳嗎？", a: "預設不會，照片在目前裝置產生。" }, { q: "手機可以使用嗎？", a: "可以，請使用現代瀏覽器並允許相機存取。" }] },
+  en: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "More than filters—your instant browser photo booth", intro: "FaceFizz offers 60 live selfie effects, from face warps, stickers and frames to festival looks and AI background replacement. No app download or account required.", items: [{ title: "60 live effects", text: "Big head, jelly face, clones, comics, pixels, stickers, magazine covers and more—previewed instantly." }, { title: "Festivals and backgrounds", text: "Seasonal themes plus beach, space, city and custom AI-composited backgrounds." }, { title: "Privacy first", text: "Camera frames and person segmentation are processed locally in your browser by default." }], faqTitle: "Frequently asked questions", faqs: [{ q: "Is FaceFizz free?", a: "Yes. All camera effects are free with no account or installation required." }, { q: "Are my photos uploaded?", a: "Not by default. Live frames and generated photos are processed on your device." }, { q: "Does it work on mobile?", a: "Yes. Use a modern mobile browser and allow camera access for this page." }] },
+  ja: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "フィルター以上。ブラウザですぐ遊べる写真館", intro: "FaceFizzには、顔変形、ステッカー、フレーム、季節テーマ、AI背景など60種類のライブ効果があります。", items: [{ title: "60種類の効果", text: "選んだ効果をリアルタイムで確認できます。" }, { title: "季節と背景", text: "イベントテーマやカスタム背景を楽しめます。" }, { title: "プライバシー優先", text: "映像は端末のブラウザ内で処理されます。" }], faqTitle: "よくある質問", faqs: [{ q: "無料ですか？", a: "はい。登録やインストールは不要です。" }, { q: "写真はアップロードされますか？", a: "通常はされません。端末内で処理されます。" }, { q: "スマートフォンで使えますか？", a: "はい。最新のブラウザでカメラを許可してください。" }] },
+  ko: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "필터 그 이상, 브라우저에서 바로 여는 포토 부스", intro: "FaceFizz는 얼굴 변형, 스티커, 프레임, 시즌 테마와 AI 배경 등 60가지 실시간 효과를 제공합니다.", items: [{ title: "60가지 실시간 효과", text: "원하는 스타일을 즉시 미리 볼 수 있습니다." }, { title: "시즌과 배경", text: "축제 테마와 사용자 배경을 즐겨 보세요." }, { title: "개인정보 우선", text: "카메라 화면은 기기의 브라우저에서 처리됩니다." }], faqTitle: "자주 묻는 질문", faqs: [{ q: "무료인가요?", a: "네. 가입이나 설치가 필요 없습니다." }, { q: "사진이 업로드되나요?", a: "기본적으로 업로드되지 않고 기기에서 처리됩니다." }, { q: "모바일에서도 되나요?", a: "네. 최신 브라우저에서 카메라를 허용하세요." }] },
+  th: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "มากกว่าฟิลเตอร์—สตูดิโอถ่ายภาพในเบราว์เซอร์", intro: "FaceFizz มีเอฟเฟกต์สด 60 แบบ ทั้งการบิดหน้า สติกเกอร์ กรอบ เทศกาล และพื้นหลัง AI", items: [{ title: "60 เอฟเฟกต์สด", text: "เลือกและดูตัวอย่างได้ทันที" }, { title: "เทศกาลและพื้นหลัง", text: "สนุกกับธีมตามฤดูกาลและพื้นหลังของคุณ" }, { title: "ความเป็นส่วนตัว", text: "ภาพจากกล้องประมวลผลในเบราว์เซอร์บนอุปกรณ์" }], faqTitle: "คำถามที่พบบ่อย", faqs: [{ q: "FaceFizz ฟรีไหม?", a: "ฟรี ไม่ต้องสมัครหรือติดตั้ง" }, { q: "รูปถูกอัปโหลดไหม?", a: "โดยปกติไม่อัปโหลดและประมวลผลบนอุปกรณ์" }, { q: "ใช้บนมือถือได้ไหม?", a: "ได้ โปรดอนุญาตกล้องในเบราว์เซอร์" }] },
+  ms: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "Lebih daripada penapis—studio foto dalam pelayar", intro: "FaceFizz menawarkan 60 kesan langsung termasuk ubah wajah, pelekat, bingkai, tema perayaan dan latar AI.", items: [{ title: "60 kesan langsung", text: "Pilih dan pratonton setiap gaya serta-merta." }, { title: "Perayaan dan latar", text: "Nikmati tema bermusim dan latar anda sendiri." }, { title: "Privasi diutamakan", text: "Bingkai kamera diproses dalam pelayar pada peranti." }], faqTitle: "Soalan lazim", faqs: [{ q: "Adakah FaceFizz percuma?", a: "Ya. Tiada akaun atau pemasangan diperlukan." }, { q: "Adakah foto dimuat naik?", a: "Tidak secara lalai; ia diproses pada peranti." }, { q: "Boleh digunakan pada telefon?", a: "Ya. Benarkan akses kamera dalam pelayar moden." }] },
+};
+
 const effects: Effect[] = [
   { id: "clean", name: "原相机", emoji: "✦", label: "自然", color: "#d8ff66", category: "featured" },
   { id: "bighead", name: "宇宙大头", emoji: "🤯", label: "热门", color: "#ff8fb3", category: "warp" },
@@ -672,6 +682,7 @@ export default function Home() {
 
   const current = effects.find((effect) => effect.id === activeEffect) ?? effects[0];
   const t = copy[locale];
+  const discovery = discoveryCopy[locale];
   const categoryName = (category: CategoryId) => locale === "zh" ? categories.find((item) => item.id === category)?.name ?? "推荐" : locale === "en" ? categoryEnglish[category] : categoryLocalized[locale][category];
   const effectName = (effect: Effect) => locale === "zh" ? effect.name : locale === "en" ? effectEnglish[effect.id].name : localizedEffectNames[locale][effect.id] ?? effectEnglish[effect.id].name;
   const effectLabel = (effect: Effect) => locale === "zh" || locale === "zh-Hant" ? effect.label : effectEnglish[effect.id].label;
@@ -832,6 +843,21 @@ export default function Home() {
               <small>{effectLabel(effect)}</small>
             </button>
           ))}
+        </div>
+      </section>
+
+      <section className="discovery-section" aria-labelledby="discovery-title">
+        <div className="discovery-heading">
+          <p className="eyebrow">{discovery.eyebrow}</p>
+          <h2 id="discovery-title">{discovery.title}</h2>
+          <p>{discovery.intro}</p>
+        </div>
+        <div className="discovery-grid">
+          {discovery.items.map((item, index) => <article key={item.title}><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
+        </div>
+        <div className="faq-block">
+          <h2>{discovery.faqTitle}</h2>
+          <div>{discovery.faqs.map((item) => <details key={item.q}><summary>{item.q}<span>＋</span></summary><p>{item.a}</p></details>)}</div>
         </div>
       </section>
 
