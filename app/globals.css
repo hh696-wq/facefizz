@@ -129,7 +129,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .effect-card.active { background: color-mix(in srgb, var(--card-color) 17%, #29252f); }
 .effect-card.active::before { transform: translate(-50%,-50%) rotate(7deg) scale(1.08); }
 
-.discovery-section { padding: 110px max(5vw, 30px); background: #f4f1e9; }
+.discovery-section { padding: 110px max(5vw, 30px) 42px; background: #f4f1e9; }
 .discovery-section > * { max-width: 1320px; margin-left: auto; margin-right: auto; }
 .discovery-heading { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px 70px; align-items: end; }
 .discovery-heading .eyebrow { grid-column: 1 / -1; margin-bottom: 0; }
@@ -150,7 +150,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
 .faq-block details[open] summary span { transform: rotate(45deg); }
 .faq-block details p { margin: -4px 42px 24px 0; color: #6e6873; line-height: 1.7; }
 
-.how-section { max-width: 1320px; margin: 0 auto; padding: 110px max(5vw, 30px); }
+.how-section { max-width: 1320px; margin: 0 auto; padding: 48px max(5vw, 30px) 110px; }
 .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
 .how-grid article { min-height: 250px; padding: 32px 40px 20px 0; border-right: 1px solid var(--line); }
 .how-grid article + article { padding-left: 40px; }
@@ -221,7 +221,7 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
   .studio-controls { height: 78px; }
   .shutter { width: 58px; height: 58px; }
   .effects-section { padding: 76px 16px; }
-  .discovery-section { padding: 76px 20px; }
+  .discovery-section { padding: 76px 20px 28px; }
   .discovery-grid { grid-template-columns: 1fr; margin-top: 40px; }
   .discovery-grid article { min-height: auto; }
   .discovery-grid h3 { margin-top: 42px; }
@@ -234,7 +234,7 @@ footer p { font-family: var(--font-geist); font-size: 14px; letter-spacing: 0; c
   .effect-grid { gap: 8px; }
   .effect-card { min-height: 185px; padding: 16px; }
   .effect-emoji { font-size: 44px; }
-  .how-section { padding: 78px 20px; }
+  .how-section { padding: 40px 20px 78px; }
   .how-grid { grid-template-columns: 1fr; }
   .how-grid article, .how-grid article + article { min-height: auto; padding: 28px 0 32px; border-right: 0; border-bottom: 1px solid var(--line); }
   .how-grid h3 { margin-top: 32px; }
