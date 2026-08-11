@@ -1,6 +1,6 @@
 # FaceFizz.fun
 
-> FaceFizz is a free, privacy-first online funny camera with 60 real-time face effects, stickers, frames, festival themes, artistic filters, and AI background replacement. Camera frames and photos are processed locally in the user's browser.
+> FaceFizz is a free, privacy-first online funny camera with 8 curated real-time face effects, stickers, frames, festival themes, and background effects. Camera frames and photos are processed locally in the user's browser.
 
 FaceFizz works directly in a modern browser. No account is required. Users can open their camera, choose a specific effect, preview it live, take a countdown photo, and save the result to their device.
 
@@ -27,4 +27,3 @@ FaceFizz works directly in a modern browser. No account is required. Users can o
 ## More Detail
 
 - [Complete product information for language models](https://facefizz.fun/llms-full.txt): Expanded features, privacy model, usage, and terminology.
-

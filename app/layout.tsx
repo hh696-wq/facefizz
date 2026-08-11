@@ -7,7 +7,7 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 const title = "FaceFizz.fun｜实时趣味相机";
-const description = "免费在线趣味相机：60种实时鬼脸滤镜、贴纸、节日装扮、趣味相框与AI背景替换。无需注册，画面默认只在浏览器本地处理。";
+const description = "免费在线趣味相机：8款精选实时鬼脸滤镜、贴纸、节日装扮、趣味相框与背景效果。无需注册，画面默认只在浏览器本地处理。";
 const canonicalUrl = "https://facefizz.fun/";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         description,
         image: `${canonicalUrl}og.png`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        featureList: ["60 real-time camera effects", "Face warps", "Festival themes", "AI background replacement", "Local browser processing", "Seven interface languages"],
+        featureList: ["8 curated real-time camera effects", "Face warps", "Festival themes", "Background effects", "Local browser processing", "Seven interface languages"],
         isAccessibleForFree: true,
       },
     ],

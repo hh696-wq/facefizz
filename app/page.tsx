@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { FilesetResolver, ImageSegmenter } from "@mediapipe/tasks-vision";
+import Image from "next/image";
 
 type CategoryId = "featured" | "warp" | "mirror" | "stickers" | "frames" | "art" | "retro" | "color" | "festival" | "background";
 type EffectId = "clean" | "bighead" | "squish" | "wave" | "stretch" | "fisheye" | "tallhead" | "tinyhead" | "mirror" | "quad" | "kaleido" | "flip" | "triptych" | "pixel" | "vhs" | "sepia" | "thermal" | "gameboy" | "crt" | "noir" | "comic" | "poster" | "sketch" | "duotone" | "glitch" | "neon" | "ice" | "sunset" | "candy" | "dream" | "xray" | "mint" | "fire" | "cat" | "bunny" | "crown" | "glasses" | "mustache" | "angel" | "devil" | "magazine" | "wanted" | "filmstrip" | "heartframe" | "starframe" | "newyear" | "valentine" | "christmas" | "halloween" | "birthday" | "midautumn" | "songkran" | "bg-custom" | "bg-beach" | "bg-space" | "bg-city" | "bg-sakura" | "bg-forest" | "bg-cafe" | "bg-snow";
@@ -109,13 +110,13 @@ const copy = {
 } as const;
 
 const discoveryCopy: Record<Locale, { eyebrow: string; title: string; intro: string; items: { title: string; text: string }[]; faqTitle: string; faqs: { q: string; a: string }[] }> = {
-  zh: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是滤镜，是一间随时打开的趣味照相馆", intro: "FaceFizz 提供 60 种实时自拍特效，从鬼脸变形、贴纸和趣味相框，到节日装扮与 AI 背景替换。无需下载 App，也无需注册账号。", items: [{ title: "60 种实时玩法", text: "大头、果冻脸、镜像分身、漫画、像素、猫耳、杂志封面与更多效果，选择后立即预览。" }, { title: "节日与背景", text: "新年、情人节、圣诞节、生日和宋干节主题，以及海滩、太空、都市和自定义背景。" }, { title: "隐私优先", text: "摄像头画面和人像分割默认在浏览器本地处理，只有按下快门时才生成照片。" }], faqTitle: "常见问题", faqs: [{ q: "FaceFizz 免费吗？", a: "是。FaceFizz 无需注册、无需安装，可以免费使用全部相机效果。" }, { q: "照片会上传到服务器吗？", a: "默认不会。实时画面和生成的照片在你的浏览器与设备上处理。" }, { q: "手机可以使用吗？", a: "可以。FaceFizz 支持现代手机、平板和电脑浏览器，需要允许当前页面访问摄像头。" }] },
-  "zh-Hant": { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是濾鏡，是一間隨時打開的趣味照相館", intro: "FaceFizz 提供 60 種即時自拍特效，無需下載 App，也無需註冊帳號。", items: [{ title: "60 種即時玩法", text: "鬼臉、鏡像、貼紙、相框、藝術濾鏡與更多效果。" }, { title: "節日與背景", text: "多種節日主題、場景背景和自訂背景。" }, { title: "隱私優先", text: "相機畫面預設只在瀏覽器本機處理。" }], faqTitle: "常見問題", faqs: [{ q: "FaceFizz 免費嗎？", a: "是，無需註冊或安裝。" }, { q: "照片會上傳嗎？", a: "預設不會，照片在目前裝置產生。" }, { q: "手機可以使用嗎？", a: "可以，請使用現代瀏覽器並允許相機存取。" }] },
-  en: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "More than filters—your instant browser photo booth", intro: "FaceFizz offers 60 live selfie effects, from face warps, stickers and frames to festival looks and AI background replacement. No app download or account required.", items: [{ title: "60 live effects", text: "Big head, jelly face, clones, comics, pixels, stickers, magazine covers and more—previewed instantly." }, { title: "Festivals and backgrounds", text: "Seasonal themes plus beach, space, city and custom AI-composited backgrounds." }, { title: "Privacy first", text: "Camera frames and person segmentation are processed locally in your browser by default." }], faqTitle: "Frequently asked questions", faqs: [{ q: "Is FaceFizz free?", a: "Yes. All camera effects are free with no account or installation required." }, { q: "Are my photos uploaded?", a: "Not by default. Live frames and generated photos are processed on your device." }, { q: "Does it work on mobile?", a: "Yes. Use a modern mobile browser and allow camera access for this page." }] },
-  ja: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "フィルター以上。ブラウザですぐ遊べる写真館", intro: "FaceFizzには、顔変形、ステッカー、フレーム、季節テーマ、AI背景など60種類のライブ効果があります。", items: [{ title: "60種類の効果", text: "選んだ効果をリアルタイムで確認できます。" }, { title: "季節と背景", text: "イベントテーマやカスタム背景を楽しめます。" }, { title: "プライバシー優先", text: "映像は端末のブラウザ内で処理されます。" }], faqTitle: "よくある質問", faqs: [{ q: "無料ですか？", a: "はい。登録やインストールは不要です。" }, { q: "写真はアップロードされますか？", a: "通常はされません。端末内で処理されます。" }, { q: "スマートフォンで使えますか？", a: "はい。最新のブラウザでカメラを許可してください。" }] },
-  ko: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "필터 그 이상, 브라우저에서 바로 여는 포토 부스", intro: "FaceFizz는 얼굴 변형, 스티커, 프레임, 시즌 테마와 AI 배경 등 60가지 실시간 효과를 제공합니다.", items: [{ title: "60가지 실시간 효과", text: "원하는 스타일을 즉시 미리 볼 수 있습니다." }, { title: "시즌과 배경", text: "축제 테마와 사용자 배경을 즐겨 보세요." }, { title: "개인정보 우선", text: "카메라 화면은 기기의 브라우저에서 처리됩니다." }], faqTitle: "자주 묻는 질문", faqs: [{ q: "무료인가요?", a: "네. 가입이나 설치가 필요 없습니다." }, { q: "사진이 업로드되나요?", a: "기본적으로 업로드되지 않고 기기에서 처리됩니다." }, { q: "모바일에서도 되나요?", a: "네. 최신 브라우저에서 카메라를 허용하세요." }] },
-  th: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "มากกว่าฟิลเตอร์—สตูดิโอถ่ายภาพในเบราว์เซอร์", intro: "FaceFizz มีเอฟเฟกต์สด 60 แบบ ทั้งการบิดหน้า สติกเกอร์ กรอบ เทศกาล และพื้นหลัง AI", items: [{ title: "60 เอฟเฟกต์สด", text: "เลือกและดูตัวอย่างได้ทันที" }, { title: "เทศกาลและพื้นหลัง", text: "สนุกกับธีมตามฤดูกาลและพื้นหลังของคุณ" }, { title: "ความเป็นส่วนตัว", text: "ภาพจากกล้องประมวลผลในเบราว์เซอร์บนอุปกรณ์" }], faqTitle: "คำถามที่พบบ่อย", faqs: [{ q: "FaceFizz ฟรีไหม?", a: "ฟรี ไม่ต้องสมัครหรือติดตั้ง" }, { q: "รูปถูกอัปโหลดไหม?", a: "โดยปกติไม่อัปโหลดและประมวลผลบนอุปกรณ์" }, { q: "ใช้บนมือถือได้ไหม?", a: "ได้ โปรดอนุญาตกล้องในเบราว์เซอร์" }] },
-  ms: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "Lebih daripada penapis—studio foto dalam pelayar", intro: "FaceFizz menawarkan 60 kesan langsung termasuk ubah wajah, pelekat, bingkai, tema perayaan dan latar AI.", items: [{ title: "60 kesan langsung", text: "Pilih dan pratonton setiap gaya serta-merta." }, { title: "Perayaan dan latar", text: "Nikmati tema bermusim dan latar anda sendiri." }, { title: "Privasi diutamakan", text: "Bingkai kamera diproses dalam pelayar pada peranti." }], faqTitle: "Soalan lazim", faqs: [{ q: "Adakah FaceFizz percuma?", a: "Ya. Tiada akaun atau pemasangan diperlukan." }, { q: "Adakah foto dimuat naik?", a: "Tidak secara lalai; ia diproses pada peranti." }, { q: "Boleh digunakan pada telefon?", a: "Ya. Benarkan akses kamera dalam pelayar moden." }] },
+  zh: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是滤镜，是一间随时打开的趣味照相馆", intro: "FaceFizz 提供 8 个精选实时自拍特效，从鬼脸变形、贴纸和趣味相框，到节日装扮与 AI 背景替换。无需下载 App，也无需注册账号。", items: [{ title: "8 个精选实时玩法", text: "大头、果冻脸、镜像分身、漫画、像素、猫耳、杂志封面与更多效果，选择后立即预览。" }, { title: "节日与背景", text: "新年、情人节、圣诞节、生日和宋干节主题，以及海滩、太空、都市和自定义背景。" }, { title: "隐私优先", text: "摄像头画面和人像分割默认在浏览器本地处理，只有按下快门时才生成照片。" }], faqTitle: "常见问题", faqs: [{ q: "FaceFizz 免费吗？", a: "是。FaceFizz 无需注册、无需安装，可以免费使用全部相机效果。" }, { q: "照片会上传到服务器吗？", a: "默认不会。实时画面和生成的照片在你的浏览器与设备上处理。" }, { q: "手机可以使用吗？", a: "可以。FaceFizz 支持现代手机、平板和电脑浏览器，需要允许当前页面访问摄像头。" }] },
+  "zh-Hant": { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "不只是濾鏡，是一間隨時打開的趣味照相館", intro: "FaceFizz 提供 8 個精選即時自拍特效，無需下載 App，也無需註冊帳號。", items: [{ title: "8 個精選即時玩法", text: "鬼臉、鏡像、貼紙、相框、藝術濾鏡與更多效果。" }, { title: "節日與背景", text: "多種節日主題、場景背景和自訂背景。" }, { title: "隱私優先", text: "相機畫面預設只在瀏覽器本機處理。" }], faqTitle: "常見問題", faqs: [{ q: "FaceFizz 免費嗎？", a: "是，無需註冊或安裝。" }, { q: "照片會上傳嗎？", a: "預設不會，照片在目前裝置產生。" }, { q: "手機可以使用嗎？", a: "可以，請使用現代瀏覽器並允許相機存取。" }] },
+  en: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "More than filters—your instant browser photo booth", intro: "FaceFizz offers 8 curated live selfie effects, from face warps, stickers and frames to festival looks and AI background replacement. No app download or account required.", items: [{ title: "8 curated live effects", text: "Big head, jelly face, clones, comics, pixels, stickers, magazine covers and more—previewed instantly." }, { title: "Festivals and backgrounds", text: "Seasonal themes plus beach, space, city and custom AI-composited backgrounds." }, { title: "Privacy first", text: "Camera frames and person segmentation are processed locally in your browser by default." }], faqTitle: "Frequently asked questions", faqs: [{ q: "Is FaceFizz free?", a: "Yes. All camera effects are free with no account or installation required." }, { q: "Are my photos uploaded?", a: "Not by default. Live frames and generated photos are processed on your device." }, { q: "Does it work on mobile?", a: "Yes. Use a modern mobile browser and allow camera access for this page." }] },
+  ja: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "フィルター以上。ブラウザですぐ遊べる写真館", intro: "FaceFizzには、顔変形、ステッカー、フレーム、季節テーマ、AI背景など厳選8種類のライブ効果があります。", items: [{ title: "厳選8種類の効果", text: "選んだ効果をリアルタイムで確認できます。" }, { title: "季節と背景", text: "イベントテーマやカスタム背景を楽しめます。" }, { title: "プライバシー優先", text: "映像は端末のブラウザ内で処理されます。" }], faqTitle: "よくある質問", faqs: [{ q: "無料ですか？", a: "はい。登録やインストールは不要です。" }, { q: "写真はアップロードされますか？", a: "通常はされません。端末内で処理されます。" }, { q: "スマートフォンで使えますか？", a: "はい。最新のブラウザでカメラを許可してください。" }] },
+  ko: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "필터 그 이상, 브라우저에서 바로 여는 포토 부스", intro: "FaceFizz는 얼굴 변형, 스티커, 프레임, 시즌 테마와 AI 배경 등 엄선된 8가지 실시간 효과를 제공합니다.", items: [{ title: "엄선된 8가지 실시간 효과", text: "원하는 스타일을 즉시 미리 볼 수 있습니다." }, { title: "시즌과 배경", text: "축제 테마와 사용자 배경을 즐겨 보세요." }, { title: "개인정보 우선", text: "카메라 화면은 기기의 브라우저에서 처리됩니다." }], faqTitle: "자주 묻는 질문", faqs: [{ q: "무료인가요?", a: "네. 가입이나 설치가 필요 없습니다." }, { q: "사진이 업로드되나요?", a: "기본적으로 업로드되지 않고 기기에서 처리됩니다." }, { q: "모바일에서도 되나요?", a: "네. 최신 브라우저에서 카메라를 허용하세요." }] },
+  th: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "มากกว่าฟิลเตอร์—สตูดิโอถ่ายภาพในเบราว์เซอร์", intro: "FaceFizz มีเอฟเฟกต์สดที่คัดสรร 8 แบบ ทั้งการบิดหน้า สติกเกอร์ กรอบ ธีมเทศกาล และพื้นหลัง", items: [{ title: "เอฟเฟกต์สด 8 แบบ", text: "เลือกและดูตัวอย่างได้ทันที" }, { title: "เทศกาลและพื้นหลัง", text: "สนุกกับธีมตามฤดูกาลและพื้นหลังของคุณ" }, { title: "ความเป็นส่วนตัว", text: "ภาพจากกล้องประมวลผลในเบราว์เซอร์บนอุปกรณ์" }], faqTitle: "คำถามที่พบบ่อย", faqs: [{ q: "FaceFizz ฟรีไหม?", a: "ฟรี ไม่ต้องสมัครหรือติดตั้ง" }, { q: "รูปถูกอัปโหลดไหม?", a: "โดยปกติไม่อัปโหลดและประมวลผลบนอุปกรณ์" }, { q: "ใช้บนมือถือได้ไหม?", a: "ได้ โปรดอนุญาตกล้องในเบราว์เซอร์" }] },
+  ms: { eyebrow: "FREE ONLINE FUNNY CAMERA", title: "Lebih daripada penapis—studio foto dalam pelayar", intro: "FaceFizz menawarkan 8 kesan terpilih langsung termasuk ubah wajah, pelekat, bingkai, tema perayaan dan latar AI.", items: [{ title: "8 kesan terpilih langsung", text: "Pilih dan pratonton setiap gaya serta-merta." }, { title: "Perayaan dan latar", text: "Nikmati tema bermusim dan latar anda sendiri." }, { title: "Privasi diutamakan", text: "Bingkai kamera diproses dalam pelayar pada peranti." }], faqTitle: "Soalan lazim", faqs: [{ q: "Adakah FaceFizz percuma?", a: "Ya. Tiada akaun atau pemasangan diperlukan." }, { q: "Adakah foto dimuat naik?", a: "Tidak secara lalai; ia diproses pada peranti." }, { q: "Boleh digunakan pada telefon?", a: "Ya. Benarkan akses kamera dalam pelayar moden." }] },
 };
 
 const effects: Effect[] = [
@@ -190,12 +191,38 @@ const effects: Effect[] = [
   { id: "bg-snow", name: "冰雪世界", emoji: "❄", label: "冬日", color: "#b8e8ff", category: "background" },
 ];
 
-const featuredEffectIds: EffectId[] = ["clean", "bighead", "cat", "magazine", "kaleido", "comic", "newyear", "bg-beach"];
+const featuredEffectIds: EffectId[] = ["bighead", "bunny", "heartframe", "cat", "halloween", "magazine", "bg-space", "glasses"];
+const showcaseCategoryIds: CategoryId[] = ["warp", "stickers", "frames", "festival", "background"];
+const pickerCategoryIds: CategoryId[] = ["featured", ...showcaseCategoryIds];
 
-function effectsForCategory(category: CategoryId) {
-  return category === "featured"
-    ? featuredEffectIds.map((id) => effects.find((effect) => effect.id === id)).filter((effect): effect is Effect => Boolean(effect))
-    : effects.filter((effect) => effect.category === category);
+const effectPreview: Partial<Record<EffectId, string>> = {
+  bighead: "/effects/bighead.png",
+  bunny: "/effects/bunny.png",
+  heartframe: "/effects/heartframe.png",
+  cat: "/effects/cat.png",
+  halloween: "/effects/halloween.png",
+  magazine: "/effects/magazine.png",
+  "bg-space": "/effects/bg-space.png",
+  glasses: "/effects/glasses.png",
+};
+
+function curatedEffectsForCategory(category: CategoryId) {
+  const selected = featuredEffectIds.map((id) => effects.find((effect) => effect.id === id)).filter((effect): effect is Effect => Boolean(effect));
+  return category === "featured" ? selected : selected.filter((effect) => effect.category === category);
+}
+
+const overlayAssetPaths: Partial<Record<EffectId, string>> = { cat: "/overlays/cat.png", bunny: "/overlays/bunny.png", glasses: "/overlays/glasses.png" };
+const overlayAssetCache = new Map<EffectId, HTMLImageElement>();
+
+function getOverlayAsset(effect: EffectId) {
+  const path = overlayAssetPaths[effect];
+  if (!path || typeof window === "undefined") return null;
+  const cached = overlayAssetCache.get(effect);
+  if (cached) return cached;
+  const image = new window.Image();
+  image.src = path;
+  overlayAssetCache.set(effect, image);
+  return image;
 }
 
 const effectFilters: Partial<Record<EffectId, string>> = {
@@ -449,8 +476,13 @@ function renderEffect(
     const titles: Partial<Record<EffectId, string>> = { newyear: "HAPPY NEW YEAR", valentine: "LOVE IS IN THE AIR", christmas: "MERRY CHRISTMAS", halloween: "TRICK OR TREAT", birthday: "HAPPY BIRTHDAY", midautumn: "MOON FESTIVAL", songkran: "HAPPY SONGKRAN" };
     ctx.fillText(titles[effect] ?? "", width / 2, height * .94);
   }
+  const refinedOverlay = getOverlayAsset(effect);
+  if (refinedOverlay?.complete && refinedOverlay.naturalWidth) {
+    ctx.filter = "none";
+    ctx.drawImage(refinedOverlay, 0, 0, width, height);
+  }
   const stickerMap: Partial<Record<EffectId, { top: string; middle?: string }>> = {
-    cat: { top: "🐱" }, bunny: { top: "🐰" }, crown: { top: "👑" }, glasses: { top: "", middle: "🕶️" }, mustache: { top: "", middle: "👨🏻" }, angel: { top: "😇" }, devil: { top: "😈" },
+    crown: { top: "👑" }, mustache: { top: "", middle: "👨🏻" }, angel: { top: "😇" }, devil: { top: "😈" },
   };
   const sticker = stickerMap[effect];
   if (sticker) {
@@ -482,8 +514,11 @@ export default function Home() {
   const segmenterLoadingRef = useRef<Promise<void> | null>(null);
   const personMaskRef = useRef<HTMLCanvasElement | null>(null);
   const segmentationSourceRef = useRef<HTMLCanvasElement | null>(null);
+  const mirroredSourceRef = useRef<HTMLCanvasElement | null>(null);
   const lastSegmentationRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
+  const cameraOpenRef = useRef(false);
+  const cameraRequestRef = useRef(0);
   const frameRef = useRef<number | null>(null);
   const activeEffectRef = useRef<EffectId>("bighead");
   const [locale, setLocale] = useState<Locale>("zh");
@@ -497,6 +532,7 @@ export default function Home() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [backgroundRevision, setBackgroundRevision] = useState(0);
   const [segmenterReady, setSegmenterReady] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const initializeSegmenter = useCallback(() => {
     if (segmenterRef.current || segmenterLoadingRef.current) return segmenterLoadingRef.current;
@@ -540,11 +576,26 @@ export default function Home() {
     if (!ctx) return;
 
     const video = videoRef.current;
-    const source = video;
+    let source: CanvasImageSource | null = video;
     const sourceWidth = video?.videoWidth;
     const sourceHeight = video?.videoHeight;
 
     if (source && sourceWidth && sourceHeight) {
+      if (isMirrored) {
+        const mirroredSource = mirroredSourceRef.current ?? document.createElement("canvas");
+        mirroredSource.width = sourceWidth;
+        mirroredSource.height = sourceHeight;
+        mirroredSourceRef.current = mirroredSource;
+        const mirroredContext = mirroredSource.getContext("2d");
+        if (mirroredContext) {
+          mirroredContext.setTransform(1, 0, 0, 1, 0, 0);
+          mirroredContext.clearRect(0, 0, sourceWidth, sourceHeight);
+          mirroredContext.setTransform(-1, 0, 0, 1, sourceWidth, 0);
+          mirroredContext.drawImage(video, 0, 0, sourceWidth, sourceHeight);
+          mirroredContext.setTransform(1, 0, 0, 1, 0, 0);
+          source = mirroredSource;
+        }
+      }
       if (activeEffectRef.current.startsWith("bg-") && segmenterRef.current && tick - lastSegmentationRef.current > 80) {
         lastSegmentationRef.current = tick;
         const segmentationSource = segmentationSourceRef.current ?? document.createElement("canvas");
@@ -574,7 +625,7 @@ export default function Home() {
       renderEffect(ctx, source, sourceWidth, sourceHeight, canvas.width, canvas.height, activeEffectRef.current, tick, customBackgroundRef.current, personMaskRef.current);
     }
 
-  }, []);
+  }, [isMirrored]);
 
   useEffect(() => {
     if (cameraState === "live") {
@@ -601,6 +652,8 @@ export default function Home() {
   }, [stopCamera]);
 
   const startCamera = async () => {
+    const requestId = cameraRequestRef.current + 1;
+    cameraRequestRef.current = requestId;
     setCameraState("loading");
     setResult(null);
     stopCamera();
@@ -609,6 +662,10 @@ export default function Home() {
         video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1280 } },
         audio: false,
       });
+      if (requestId !== cameraRequestRef.current || !cameraOpenRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -616,8 +673,29 @@ export default function Home() {
       }
       setCameraState("live");
     } catch {
-      setCameraState("denied");
+      if (requestId === cameraRequestRef.current && cameraOpenRef.current) setCameraState("denied");
     }
+  };
+
+  const openCamera = (effect?: Effect) => {
+    if (effect) {
+      setActiveEffect(effect.id);
+      setActiveCategory(effect.category);
+      if (effect.category === "background") initializeSegmenter();
+    }
+    setPickerOpen(false);
+    cameraOpenRef.current = true;
+    setCameraOpen(true);
+    window.setTimeout(() => startCamera(), 0);
+  };
+
+  const closeCamera = () => {
+    cameraOpenRef.current = false;
+    cameraRequestRef.current += 1;
+    stopCamera();
+    setCameraState("idle");
+    setPickerOpen(false);
+    setCameraOpen(false);
   };
 
   const capture = () => {
@@ -631,18 +709,7 @@ export default function Home() {
         setCountdown(null);
         drawFrame(performance.now());
         const sourceCanvas = canvasRef.current;
-        let data: string | undefined;
-        if (sourceCanvas && isMirrored) {
-          const exportCanvas = document.createElement("canvas");
-          exportCanvas.width = sourceCanvas.width; exportCanvas.height = sourceCanvas.height;
-          const exportContext = exportCanvas.getContext("2d");
-          if (exportContext) {
-            exportContext.translate(exportCanvas.width, 0); exportContext.scale(-1, 1); exportContext.drawImage(sourceCanvas, 0, 0);
-            data = exportCanvas.toDataURL("image/jpeg", 0.92);
-          }
-        } else {
-          data = sourceCanvas?.toDataURL("image/jpeg", 0.92);
-        }
+        const data = sourceCanvas?.toDataURL("image/jpeg", 0.92);
         if (data) setResult(data);
         setFlash(true);
         window.setTimeout(() => setFlash(false), 220);
@@ -653,7 +720,7 @@ export default function Home() {
   };
 
   const randomize = () => {
-    const playful = effects.filter((effect) => effect.id !== "clean");
+    const playful = curatedEffectsForCategory("featured");
     let next = playful[Math.floor(Math.random() * playful.length)].id;
     if (next === activeEffect && playful.length > 1) next = playful[(playful.findIndex((effect) => effect.id === next) + 1) % playful.length].id;
     setActiveEffect(next);
@@ -687,18 +754,15 @@ export default function Home() {
   const effectName = (effect: Effect) => locale === "zh" ? effect.name : locale === "en" ? effectEnglish[effect.id].name : localizedEffectNames[locale][effect.id] ?? effectEnglish[effect.id].name;
   const effectLabel = (effect: Effect) => locale === "zh" || locale === "zh-Hant" ? effect.label : effectEnglish[effect.id].label;
   const currentCategoryName = categoryName(current.category);
-  const displayedEffects = effectsForCategory(activeCategory);
 
   const changeLocale = (next: Locale) => {
     setLocale(next);
     window.localStorage.setItem("fun-camera-locale", next);
   };
 
-  const chooseCategory = (category: CategoryId) => {
+  const chooseShowcaseCategory = (category: CategoryId) => {
     setActiveCategory(category);
-    const first = effectsForCategory(category)[0];
-    if (first) setActiveEffect(first.id);
-    if (category === "background") initializeSegmenter();
+    document.querySelector<HTMLElement>(`.showcase-tile[data-category="${category}"]`)?.focus({ preventScroll: true });
   };
 
   const chooseEffect = (effect: Effect) => {
@@ -728,162 +792,90 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <p className="eyebrow">NO PERFECT FACE REQUIRED</p>
-          <h1>{t.headlineA}<br /><em>{t.headlineB}</em></h1>
-          <p className="lede">{t.lede}</p>
-          <div className="hero-actions">
-            <button className="primary-cta" type="button" onClick={() => startCamera()}>
-              <span>{t.start}</span><b>↗</b>
-            </button>
-            <button className="secondary-cta" type="button" onClick={() => document.getElementById("effects")?.scrollIntoView({ behavior: "smooth" })}>{t.browse}</button>
+      <section className="editorial-hero" id="top">
+        <div className="hero-intro">
+          <div>
+            <p className="eyebrow">8 CURATED EFFECTS · ZERO UPLOADS</p>
+            <h1>{t.effectsTitle}</h1>
+            <p className="lede">{t.lede}</p>
           </div>
-          <div className="tiny-note"><span>✦</span> {t.note}</div>
+          <div className="hero-count"><strong>8</strong><span>LIVE<br />EFFECTS</span></div>
+          <button className="primary-cta editorial-cta" type="button" onClick={() => openCamera()}><span>{t.start}</span><b>↗</b></button>
         </div>
 
-        <div className="studio-card">
-          <div className="studio-meta">
-            <div><span className="live-dot" />{cameraState === "live" ? "LIVE" : "READY"}</div>
-            <span>01 / FUN MODE</span>
+        <div className="showcase-layout">
+          <nav className="category-rail" aria-label={t.categoriesAria}>
+            {showcaseCategoryIds.map((categoryId, index) => {
+              const category = categories.find((item) => item.id === categoryId)!;
+              return (
+              <button key={category.id} type="button" className={activeCategory === category.id ? "active" : ""} onClick={() => chooseShowcaseCategory(category.id)}>
+                <span>{String(index + 1).padStart(2, "0")}</span>{categoryName(category.id)}
+              </button>
+              );
+            })}
+          </nav>
+          <div className="showcase-mosaic">
+            {featuredEffectIds.map((id, index) => {
+              const effect = effects.find((item) => item.id === id)!;
+              return (
+                <button key={id} type="button" data-category={effect.category} className={`showcase-tile tile-${index + 1} ${activeCategory !== "featured" && activeCategory !== effect.category ? "muted" : ""}`} onClick={() => openCamera(effect)} style={{ "--tile-color": effect.color } as React.CSSProperties}>
+                  <span className="tile-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="tile-visual" aria-hidden="true"><Image src={effectPreview[effect.id]!} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" /></span>
+                  <span className="tile-copy"><strong>{effectName(effect)}</strong><small>{categoryName(effect.category)} · {effectLabel(effect)}</small></span>
+                  {index === 3 && <span className="live-badge">LIVE</span>}
+                </button>
+              );
+            })}
           </div>
-
-          <div className={`camera-stage effect-${activeEffect}`} style={{ "--effect-color": current.color } as React.CSSProperties}>
-            <video ref={videoRef} playsInline muted className="source-video" />
-            <canvas ref={canvasRef} className={isMirrored ? "mirrored" : ""} width={720} height={720} aria-label={t.canvasAria} />
-            {cameraState === "idle" && (
-              <div className="camera-empty">
-                <div className="face-orbit"><span>◉</span></div>
-                <strong>{t.readyTitle}</strong>
-                <p>{t.readyText}</p>
-                <button type="button" onClick={() => startCamera()}>{t.allow}</button>
-              </div>
-            )}
-            {cameraState === "loading" && <div className="camera-message"><span className="loader" />{t.loading}</div>}
-            {cameraState === "denied" && (
-              <div className="camera-empty denied">
-                <div className="face-orbit"><span>×</span></div>
-                <strong>{t.deniedTitle}</strong>
-                <p>{t.deniedText}</p>
-                <button type="button" onClick={() => startCamera()}>{t.retry}</button>
-              </div>
-            )}
-            {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
-            {flash && <div className="flash" />}
-            {cameraState === "live" && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
-            {cameraState === "live" && current.category === "background" && !segmenterReady && <div className="segmenter-status"><span className="loader" />{t.backgroundLoading}</div>}
-          </div>
-
-          <div className="studio-controls">
-            <button className="icon-control" type="button" onClick={() => setPickerOpen(true)} aria-label={t.effectsAria}><span>◫</span>{t.effects}</button>
-            <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live"} aria-label={t.captureAria}><span /></button>
-            <button className="icon-control" type="button" onClick={() => setIsMirrored((value) => !value)} disabled={cameraState !== "live"} aria-pressed={isMirrored} aria-label={t.flipAria}><span>↔</span>{t.flip}</button>
-          </div>
-
-          {pickerOpen && (
-            <div className="effect-picker" role="dialog" aria-modal="true" aria-label={t.pickerTitle}>
-              <div className="picker-header">
-                <div><strong>{t.pickerTitle}</strong><span>{t.pickerHint}</span></div>
-                <button type="button" onClick={() => setPickerOpen(false)} aria-label={t.closePicker}>×</button>
-              </div>
-              <div className="picker-categories" role="tablist" aria-label={t.categoriesAria}>
-                {categories.map((category) => (
-                  <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>
-                    {categoryName(category.id)}
-                  </button>
-                ))}
-              </div>
-              <div className="picker-effects">
-                {effectsForCategory(activeCategory).map((effect) => (
-                  <button key={effect.id} type="button" className={activeEffect === effect.id ? "active" : ""} onClick={() => chooseEffect(effect)}>
-                    <span style={{ "--picker-color": effect.color } as React.CSSProperties}>{effect.emoji}</span>
-                    <strong>{effectName(effect)}</strong>
-                    <small>{effectLabel(effect)}</small>
-                  </button>
-                ))}
-              </div>
-              <button className="surprise-button" type="button" onClick={randomize}><span>✣</span>{t.surprise}</button>
-            </div>
-          )}
         </div>
+        <div className="privacy-strip"><strong>{t.privacy}</strong><span>{t.note}</span><button type="button" onClick={() => openCamera()}>{t.start} →</button></div>
       </section>
 
-      <section className="effects-section" id="effects" aria-labelledby="effects-title">
-        <div className="section-heading">
-          <div><p className="eyebrow">CHOOSE YOUR CHAOS</p><h2 id="effects-title">{t.effectsTitle}</h2></div>
-          <p>{t.effectsText}</p>
-        </div>
-        <div className="category-tabs" role="tablist" aria-label={t.categoriesAria}>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === category.id}
-              className={activeCategory === category.id ? "active" : ""}
-              onClick={() => chooseCategory(category.id)}
-            >
-              <span>{category.icon}</span>{categoryName(category.id)}<small>{effectsForCategory(category.id).length}</small>
-            </button>
-          ))}
-        </div>
-        <div className="category-summary"><span>{categoryName(activeCategory)}</span><p>{displayedEffects.length} {t.liveEffects}</p></div>
-        <div className="effect-grid">
-          {displayedEffects.map((effect, index) => (
-            <button
-              key={effect.id}
-              type="button"
-              className={`effect-card ${activeEffect === effect.id ? "active" : ""}`}
-              onClick={() => chooseEffect(effect)}
-              style={{ "--card-color": effect.color } as React.CSSProperties}
-            >
-              <span className="effect-index">0{index + 1}</span>
-              <span className="effect-emoji">{effect.emoji}</span>
-              <strong>{effectName(effect)}</strong>
-              <small>{effectLabel(effect)}</small>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="discovery-section" aria-labelledby="discovery-title">
-        <div className="discovery-heading">
-          <p className="eyebrow">{discovery.eyebrow}</p>
-          <h2 id="discovery-title">{discovery.title}</h2>
-          <p>{discovery.intro}</p>
-        </div>
-        <div className="discovery-grid">
-          {discovery.items.map((item, index) => <article key={item.title}><span>0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
-        </div>
-        <div className="faq-block">
-          <h2>{discovery.faqTitle}</h2>
-          <div>{discovery.faqs.map((item) => <details key={item.q}><summary>{item.q}<span>＋</span></summary><p>{item.a}</p></details>)}</div>
-        </div>
-      </section>
-
-      <section className="how-section" id="about">
-        <p className="eyebrow">THREE STEPS. ZERO PRESSURE.</p>
-        <div className="how-grid">
-          <article><span>01</span><h3>{t.step1}</h3><p>{t.step1Text}</p></article>
-          <article><span>02</span><h3>{t.step2}</h3><p>{t.step2Text}</p></article>
-          <article><span>03</span><h3>{t.step3}</h3><p>{t.step3Text}</p></article>
-        </div>
+      <section className="compact-info" id="about">
+        <div className="info-steps">{discovery.items.map((item, index) => <article key={item.title}><span>0{index + 1}</span><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div>
+        <div className="faq-block"><h2>{discovery.faqTitle}</h2><div>{discovery.faqs.map((item) => <details key={item.q}><summary>{item.q}<span>＋</span></summary><p>{item.a}</p></details>)}</div></div>
       </section>
 
       <footer><span>FACEFIZZ.FUN</span><p>{t.footer}</p><span>© 2026</span></footer>
 
       <input ref={backgroundInputRef} className="sr-only" type="file" accept="image/*" onChange={handleBackgroundUpload} aria-label={t.customBackground} />
 
+      {cameraOpen && (
+        <div className="camera-modal" role="dialog" aria-modal="true" aria-label={t.readyTitle}>
+          <button className="modal-backdrop" type="button" onClick={closeCamera} aria-label={t.close} />
+          <div className="studio-card modal-studio">
+            <div className="studio-meta"><div><span className="live-dot" />{cameraState === "live" ? "LIVE" : "READY"}</div><span>{effectName(current)}</span><button className="studio-close" type="button" onClick={closeCamera} aria-label={t.close}>×</button></div>
+            <div className={`camera-stage effect-${activeEffect}`} style={{ "--effect-color": current.color } as React.CSSProperties}>
+              <video ref={videoRef} playsInline muted className="source-video" />
+              <canvas ref={canvasRef} width={720} height={720} aria-label={t.canvasAria} />
+              {cameraState === "idle" && <div className="camera-empty"><div className="face-orbit"><span>◉</span></div><strong>{t.readyTitle}</strong><p>{t.readyText}</p><button type="button" onClick={() => startCamera()}>{t.allow}</button></div>}
+              {cameraState === "loading" && <div className="camera-message"><span className="loader" />{t.loading}</div>}
+              {cameraState === "denied" && <div className="camera-empty denied"><div className="face-orbit"><span>×</span></div><strong>{t.deniedTitle}</strong><p>{t.deniedText}</p><button type="button" onClick={() => startCamera()}>{t.retry}</button></div>}
+              {countdown !== null && <div className="countdown" aria-live="assertive">{countdown}</div>}
+              {flash && <div className="flash" />}
+              {cameraState === "live" && <div className="effect-tag"><span style={{ background: current.color }} />{currentCategoryName} - {effectName(current)}</div>}
+              {cameraState === "live" && current.category === "background" && !segmenterReady && <div className="segmenter-status"><span className="loader" />{t.backgroundLoading}</div>}
+            </div>
+            <div className="studio-controls">
+              <button className="icon-control" type="button" onClick={() => setPickerOpen(true)} aria-label={t.effectsAria}><span>◫</span>{t.effects}</button>
+              <button className="shutter" type="button" onClick={capture} disabled={cameraState !== "live"} aria-label={t.captureAria}><span /></button>
+              <button className="icon-control" type="button" onClick={() => setIsMirrored((value) => !value)} disabled={cameraState !== "live"} aria-pressed={isMirrored} aria-label={t.flipAria}><span>↔</span>{t.flip}</button>
+            </div>
+            {pickerOpen && <div className="effect-picker" role="dialog" aria-modal="true" aria-label={t.pickerTitle}><div className="picker-header"><div><strong>{t.pickerTitle}</strong><span>{t.pickerHint}</span></div><button type="button" onClick={() => setPickerOpen(false)} aria-label={t.closePicker}>×</button></div><div className="picker-categories" role="tablist" aria-label={t.categoriesAria}>{pickerCategoryIds.map((categoryId) => <button key={categoryId} type="button" role="tab" aria-selected={activeCategory === categoryId} className={activeCategory === categoryId ? "active" : ""} onClick={() => setActiveCategory(categoryId)}>{categoryName(categoryId)}</button>)}</div><div className="picker-effects">{curatedEffectsForCategory(activeCategory).map((effect) => <button key={effect.id} type="button" className={activeEffect === effect.id ? "active" : ""} onClick={() => chooseEffect(effect)}><span style={{ "--picker-color": effect.color } as React.CSSProperties}><Image src={effectPreview[effect.id]!} alt="" fill sizes="48px" /></span><strong>{effectName(effect)}</strong><small>{effectLabel(effect)}</small></button>)}</div><button className="surprise-button" type="button" onClick={randomize}><span>✣</span>{t.surprise}</button></div>}
+          </div>
+        </div>
+      )}
+
       {result && (
         <div className="result-modal" role="dialog" aria-modal="true" aria-label={t.resultAria}>
           <div className="result-panel">
-            <div className="result-top"><span>LOOK AT YOU!</span><button type="button" onClick={() => setResult(null)} aria-label={t.close}>×</button></div>
+            <div className="result-top"><span>LOOK AT YOU!</span><button type="button" onClick={() => { setResult(null); closeCamera(); }} aria-label={t.close}>×</button></div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={result} alt={`${t.photoAlt}: ${effectName(current)}`} />
             <div className="result-copy"><h2>{t.resultTitle}</h2><p>{currentCategoryName} - {effectName(current)} · {t.localOnly}</p></div>
             <div className="result-actions">
               <button type="button" onClick={() => setResult(null)}>{t.retake}</button>
-              <a href={result} download={`facefizz-${activeEffect}.jpg`}>{t.save}</a>
+              <a href={result} download={`facefizz-${activeEffect}.jpg`} onClick={() => window.setTimeout(closeCamera, 0)}>{t.save}</a>
             </div>
           </div>
         </div>
